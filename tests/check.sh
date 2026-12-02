@@ -44,6 +44,7 @@ echo "== 4я2. stock — стига ли наличното за партида�
 echo "== 4я3. sync — синхронизация с Google Drive: по избор, Изпрати/Вземи, без тихо презаписване (v1.54.0)"; node tests/sync.test.js
 echo "== 4я4. batch — партиди на рецептата: реални грамове, запис, наличности, останало (v1.55.0)"; node tests/batch.test.js
 echo "== 4я5. deco — декорацията като източник; серия, разделена докрай (v1.56.0)"; node tests/deco.test.js
+echo "== 4я6. step — декорация + етап, партида в стъпката (v1.57.0)"; node tests/step.test.js
 echo "== 5. edits — всяка редакция пази записа"; node tests/edits.test.js
 echo "== 6. migrate — схема, миграции, връщане към предишната версия"; node tests/migrate.test.js
 echo "== 6б. edits-real — празна редакция на всеки запис от частните архиви"; node tests/edits-real.test.js

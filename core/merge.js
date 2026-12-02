@@ -38,7 +38,7 @@ export const _EDIT_OWNS={
   profile:['id','name','updatedAt','type','ramps','notes','ramp1Rate','ramp1To','ramp2Rate','ramp2To','holdMin'],
   run:['id','name','date','method','atmosphere','purpose','firingProfileId','notes','photos','updatedAt','peakTemp','holdMin','cones','fuel','additives','duration'],
   event:['id','type','date','note','photos','data'],
-  eventData:['stageValue','technique','materialIds','application','coverage','layers','appliedAtStage','atStage','firingRunId','method','atmosphere','firingPurpose','temp','duration','profileId','wrapping','details','result'],
+  eventData:['stageValue','technique','materialIds','application','coverage','layers','appliedAtStage','atStage','firingRunId','method','atmosphere','firingPurpose','temp','duration','profileId','wrapping','details','result','batches'],
   rawEvent:['id','type','date','note','photos','data'],
   rawEventData:['weight','vinegar','washNum','ratio','ppmBefore','ppmAfter','settleHours','waterTemp','mesh','weightBefore','weightAfter','observations','method','duration','consistency']
 };
