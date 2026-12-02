@@ -1,6 +1,6 @@
 # Глина — Functional Specification
 
-**Version:** v1.58.1 · `atelie-v133`
+**Version:** v1.58.2 · `atelie-v134`
 **Last revised:** November 2026
 **Live:** https://tskovacheva.github.io/atelie-app/
 **Repo:** github.com/tskovacheva/atelie-app
@@ -237,6 +237,8 @@ an error inside it and nothing is changed.
 **v1.49.0 (Е8, stage 2).** English for firings, kilns, profiles, the kiln plan (levels, scheme, exact), the program/compatibility block and its modals, run results and „At the kiln“. Values inside module messages (kiln plan checks, kiln warnings, compatibility requirements and reasons, the run change log) are translated by `txn()`: numbers become `#` and names in „…“ become „@“ in the key, then are put back. The compatibility verdict is phrased in English from its code and rows (`_lcVt`), without changing `domain/fire.js`. `domain/kiln.js` and `domain/profile.js` write h/cm/L and h/min in English. Stored values stay as before: run results and cone results keep their Bulgarian value (explicit `<option value>`), wrapping keys, and the change log is written in Bulgarian and shown translated. Terminology: „Separate units“ (отделяне на бройки), stage „Bisque-fired“ (the firing itself stays „Bisque“).
 
 **v1.50.0 (Е8, stage 3).** English for materials (catalog, groups, stock, detail, clay bodies, raw materials and their processing history, firing temperatures and carbonates), recipes (catalog, detail, mixing, versions, form), tests (catalog, detail, comparison, lime-popping checks, form) and the low-stock alerts. Values stored as the text or value of a list option (test surface, flow, defects, plasticity, deformation, sound, legacy lime results) are shown translated by `tvd()` (reverse lookup of the option or dictionary text); free text stays as typed. Material and recipe names, notes, formulas and the seed materials are data and are not translated.
+
+**v1.58.2.** Load compatibility names the pieces. `_rnCompat` adds `who` (clay key → labels of the pieces, split members and tests from `_runClayGroups`; a planned unit that belongs to a split member is labelled with the member's name). Each row in the compatibility detail lists them; the conflict verdict (`_lcVt`, both languages) names them per clay — up to 3, then „и още N“. Display only; `domain/fire.js` is unchanged.
 
 **v1.58.1.** A split piece is distinguishable from the moment it is split: shared stage, decoration and progress steps recorded after that do not reach it through `_effectiveEvents`; shared firings still do (a series goes into the kiln whole; plan units restrict them). The split moment is `seriesSplitAt` (kept by sub-splits) or the piece's `createdAt`; a shared step compares by its `createdAt` when present (new steps get one), otherwise by day — a step dated the split day still reaches. Pieces without a split moment behave as before. A step on a series with split members shows who it reaches (or that it reaches no piece when all are split).
 

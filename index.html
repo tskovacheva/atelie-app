@@ -1107,6 +1107,7 @@ body.pc-selecting #sc-pieces .pcg,body.pc-selecting #sc-pieces .pcls{padding-bot
 .lc-pk,.lc-i{font-size:12.5px;color:var(--tx2);line-height:1.5;margin-bottom:6px;}
 .lc-r{border-top:1px solid var(--bdr);padding:8px 0;}.lc-h{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:14px;}.lc-h .n{color:var(--tx3);font-size:12px;}
 .lc-s{margin-left:auto;font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--bg2);color:var(--tx2);}.lc-s.ok{background:var(--primary-soft);color:var(--primary);}.lc-s.conflict{background:var(--warnbg);color:var(--warn);}.lc-s.unknown{border:1px dashed var(--bdr2);}
+.lc-w{font-size:12.5px;color:var(--tx2);margin:2px 0 3px;}
 .lc-d{font-size:12.5px;color:var(--tx2);line-height:1.5;margin-top:2px;}.lc-q.conflict{color:var(--warn);}.lc-q.unknown{color:var(--tx3);}
 .tf{margin-top:10px;}.tf-t{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px;}
 .tf-chip{display:inline-block;font-size:12.5px;border-radius:99px;padding:2px 10px;background:var(--bg2);border:1px dashed var(--bdr2);}
@@ -3218,7 +3219,7 @@ body.pc-selecting #sc-pieces .pcg,body.pc-selecting #sc-pieces .pcls{padding-bot
 <script type="module" src="./app.js"></script>
 <script>
 // ══ DATA ══
-const APP_VERSION = 'v1.58.1';
+const APP_VERSION = 'v1.58.2';
 
 // ── Stage constants ──────────────────────────────────────────
 // ══ РЕЧНИК (v1.26.0, Е6) ═══════════════════════════════════════════════════
@@ -3790,6 +3791,7 @@ Object.assign(EN_TX,{"Отвътре": "Inside", "Отвън": "Outside", "Ка�
 Object.assign(EN_TX,{"Партида": "Batch", "Отбележи и етап": "Also mark the stage", "Етап": "Stage", "Записват се две стъпки с една и съща дата: декорацията и етапът.": "Two steps are saved with the same date: the decoration and the stage.", "— без партида —": "— no batch —", "Добавено: декорация и етап „{s}“": "Added: decoration and stage “{s}”", "партида {d}": "batch {d}", "изтрита партида": "deleted batch", "за {n} изделие": "for {n} piece", "за {n} изделия": "for {n} pieces", "Нанесена на: ": "Applied to: ", "{g} г сухо": "{g} g dry"}); // v1.57.0
 Object.assign(EN_TX,{"Избери": "Select", "Стъпка за избраните": "Step for the selected", "Откажи": "Cancel", "{n} избран": "{n} selected", "{n} избрани": "{n} selected", "Докосни изделия и серии, за да ги избереш": "Tap pieces and series to select them", "Няма избрани": "Nothing selected", "Нова стъпка за {n} записа": "New step for {n} records", "Добавено за {n} записа": "Added for {n} records"}); // v1.58.0
 Object.assign(EN_TX,{"Стъпката стига до неотделените {n} бр. Отделените парчета ({m}) не я получават — за тях я добави в самите тях или ги избери с „Избери“.": "The step reaches the {n} unsplit pieces. Split pieces ({m}) do not get it — add it to them directly or select them with “Select”.", "Всички бройки са отделени — тази стъпка няма да стигне до никое парче. Добави я в самите парчета или ги избери с „Избери“ в „Изделия“.": "All pieces are split — this step will not reach any of them. Add it to the pieces themselves or select them with “Select” in “Pieces”."}); // v1.58.1
+Object.assign(EN_TX,{'Потенциален конфликт: ':'Potential conflict: ',' и още ':' +'}); // v1.58.2
 function tx(s){if(LANG==='bg'||s==null)return s;var v=EN_TX[s];return v!=null?v:s;}
 // Вградени стойности, пазени в записа като български текст (техника от списъка,
 // стандартните категории). Записът не се пипа — превежда се само показаното.
@@ -11558,7 +11560,7 @@ function _runClayGroups(r){
     var g=by[key];if(!g){g=by[key]={key:key,mat:m,name:m?m.name:(raw?clayName(raw):tx('без глина')),units:0,labels:[]};order.push(g);}g.units+=units;if(label&&g.labels.indexOf(label)<0)g.labels.push(label);};
   var inPlan={};
   _rnPlanMembers(r).forEach(function(pm){var f=pm.ref;if(!f)return;
-    if(f.kind==='series'){var se=findSeries(f.id);if(!se)return;var own=f.unit!=null?_seriesMembers(se.id).find(function(m){return (m.units||[]).map(Number).indexOf(Number(f.unit))>=0;}):null;add(own||se,1,(se.name||'')+(own?'':'')),inPlan['series:'+se.id]=1;if(own)inPlan['piece:'+own.id]=1;}
+    if(f.kind==='series'){var se=findSeries(f.id);if(!se)return;var own=f.unit!=null?_seriesMembers(se.id).find(function(m){return (m.units||[]).map(Number).indexOf(Number(f.unit))>=0;}):null;add(own||se,1,own?own.name:(se.name||'')),inPlan['series:'+se.id]=1;if(own)inPlan['piece:'+own.id]=1;}
     else{var p=DB.pieces.find(function(x){return x.id===f.id;});if(!p)return;add(p,1,p.name);inPlan['piece:'+p.id]=1;}});
   _runPieces(r.id).forEach(function(x){var k=(x.isSeries?'series:':'piece:')+x.piece.id;if(inPlan[k])return;inPlan[k]=1;add(x.piece,_runRowQty(x),x.piece.name);});
   _runTests(r.id).forEach(function(t){if(testKind(t)==='body'){var mid=String(t.bodyRef||'').replace(/^mat:/,'');add({clay:mid||null},1,tx('тест'));}else if(t.clay)add({clay:t.clay},1,tx('тест'));});
@@ -11570,11 +11572,18 @@ function _rnCompat(r,ran){
   var peak=pk!=null?pk:(r.peakTemp!=null?r.peakTemp:null),src=pk!=null?'profile':(r.peakTemp!=null?'run':null),ramps=fp?_fpRamps(fp):[];
   // v1.46.3: същата проверка по потвърдената стартирана програма (снимката ѝ), ако е подадена
   if(ran){peak=_rpRanPeak(ran);src=peak!=null?'ran':null;ramps=Array.isArray(ran.ramps)?ran.ramps:[];}
-  return _loadCompat({mode:mode,single:r.purpose==='single-fire',kiln:_rnKilnMethod(r),peak:peak,peakSrc:src,ramps:ramps,
+  var C=_loadCompat({mode:mode,single:r.purpose==='single-fire',kiln:_rnKilnMethod(r),peak:peak,peakSrc:src,ramps:ramps,
     clays:G.map(function(g){var m=g.mat;return {key:g.key,name:g.name,units:g.units,matId:m?m.id:null,text:m?(mode==='bisque'?m.fireBisqueTemp:(m.fireGlazeTemp||m.fireTemp)):null,meta:m&&m.fireMeta?m.fireMeta[mode]:null,carb:m?_matCarb(m):null};})});
+  // v1.58.2: кои изделия/тестове са с всяка глина — само за показване, не се записва
+  C.who={};G.forEach(function(g){C.who[g.key]=g.labels.slice();});
+  return C;
 }
+// v1.58.2: имената на изделията с дадена глина; в кратката присъда — до 3, после „и още N“
+function _lcWho(C,key,max){var a=(C&&C.who&&C.who[key])||[];if(max&&a.length>max)return a.slice(0,max).join(', ')+tx(' и още ')+(a.length-max);return a.join(', ');}
 // v1.49.0: присъдата на съвместимостта на английски — по кода и редовете, без да се пипа domain/fire.js
-function _lcVt(C){if(LANG==='bg'||!C||!C.verdict)return C&&C.verdict?C.verdict.text:'';var v=C.verdict,R=C.rows||[],n=function(k){return R.filter(function(x){return x.res===k;}).length;};
+function _lcVt(C){
+  if(C&&C.verdict&&C.verdict.code==='conflict'&&C.who)return tx('Потенциален конфликт: ')+(C.rows||[]).filter(function(x){return x.res==='conflict';}).map(function(x){var w=_lcWho(C,x.key,3);return x.name+(w?' — '+w:'');}).join('; ')+'.';
+  if(LANG==='bg'||!C||!C.verdict)return C&&C.verdict?C.verdict.text:'';var v=C.verdict,R=C.rows||[],n=function(k){return R.filter(function(x){return x.res===k;}).length;};
   switch(v.code){case 'empty':return 'No pieces or tests in the firing.';case 'alt':return 'Alternative firing — no reliably measured temperature; compatibility is not judged categorically.';
   case 'nopeak':return 'No peak — choose a profile or enter a peak.';case 'conflict':return 'Potential conflict: '+R.filter(function(x){return x.res==='conflict';}).map(function(x){return x.name;}).join(', ')+'.';
   case 'orient':return 'Guide only: the data are for a final firing and do not prove fitness for a single firing.';case 'ok':return 'Confirmed for all '+R.length+'.';
@@ -11589,6 +11598,7 @@ function _rnCompatHtml(r,ran){
     var det=x.res==='conflict'&&x.diff!=null?Math.abs(x.diff)+' °C '+(x.diff<0?tx('под'):tx('над'))+' '+(x.range.t!=null?tx('препоръката'):tx('диапазона')):x.edge?tx('на ')+(x.edge==='lo'?tx('долната'):tx('горната'))+tx(' граница'):x.exact&&(x.res==='ok'||x.res==='unconf'||x.res==='orient')?tx('съвпада с единичната препоръка'):txn(x.why)||'';
     var carb=m?_matCarb(m):null;
     return '<div class="lc-r '+x.res+'"><div class="lc-h"><b>'+_pdE(x.name)+'</b><span class="n">'+x.units+tx(' бр.</span><span class="lc-s ')+x.res+'">'+tx(LC_L[x.res])+'</span></div>'
+      +(_lcWho(C,x.key)?'<div class="lc-w">'+_pdE(_lcWho(C,x.key))+'</div>':'')
       +'<div class="lc-d">'+(x.matId?_pdE(x.range?_fireRangeText(x.range):tx('няма стойност'))+' · '+_pdE(_fmMetaText(m&&m.fireMeta?m.fireMeta[mode]:null)):'')+(det?'<br>'+_pdE(det):'')
       +(x.req.length?'<br>'+x.req.map(function(q){return '<span class="lc-q '+q.res+'">'+_pdE(txn(q.text))+'</span>';}).join('<br>'):'')
       +(x.note?tx('<br>Бележка: ')+_pdE(x.note):'')
