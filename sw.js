@@ -9,7 +9,7 @@
 // Bump CACHE_NAME on every deploy to trigger cache refresh.
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = 'atelie-v130';
+const CACHE_NAME = 'atelie-v131';
 
 const PRECACHE_URLS = [
   './',

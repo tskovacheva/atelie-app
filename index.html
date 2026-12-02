@@ -985,10 +985,16 @@ h1,h2,h3,.serif{font-family:'Tenor Sans',sans-serif;}
 .pd-unit.split{background:var(--primary-soft);border-color:var(--primary);cursor:pointer;}
 .pd-unit.out{background:var(--errbg);border-color:rgba(168,74,60,.4);cursor:pointer;}
 .pi-hint{font-size:11.5px;color:var(--tx3);margin-top:4px;line-height:1.45;}
+.ev-dstage{margin:4px 0 12px;padding:8px 11px;border-radius:9px;background:var(--bg2);}
+.ev-dstage select{margin-top:2px;}
+.ev-dstage-n{font-size:11.5px;color:var(--tx3);margin-top:6px;line-height:1.45;}
+.ev-dbt{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;}
+.ev-dbt span{font-size:12.5px;color:var(--tx2);}
 .pd-deco-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin:12px 0 4px;}
 .pd-deco{padding:6px 0;border-bottom:1px solid var(--bdr);}
 .pd-deco:last-child{border-bottom:none;}
 .pd-deco-t{font-size:14px;line-height:1.45;}
+.pd-deco-b{font-size:12px;color:var(--tx3);}
 .pd-deco-s{font-size:12px;color:var(--tx3);margin-top:2px;}
 .pd-li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bdr);cursor:pointer;}
 .pd-li .b{flex:1;min-width:0;}
@@ -2639,6 +2645,14 @@ h1,h2,h3,.serif{font-family:'Tenor Sans',sans-serif;}
         <div class="f" id="ev-dec-layers-wrap" style="display:none">
           <label data-t="ui.broy-sloeve">Брой слоеве</label><input type="number" id="ev-dec-layers" min="1" placeholder="1">
         </div>
+        <!-- v1.57.0: коя партида на рецептата е нанесена -->
+        <div class="f" id="ev-dec-batches-wrap" style="display:none"><label data-tx>Партида</label><div id="ev-dec-batches"></div></div>
+        <!-- v1.57.0: декорацията и етапът с едно записване (две стъпки) -->
+        <div class="ev-dstage" id="ev-dec-stage-wrap" style="display:none">
+          <label class="bt-chk"><input type="checkbox" id="ev-dec-stage-on" onchange="_evDecStageTouched=true"><span data-tx>Отбележи и етап</span></label>
+          <div class="f" style="margin:2px 0 0"><select id="ev-dec-stage-val" aria-label="Етап" data-txa onchange="_evDecStageTouched=true;document.getElementById('ev-dec-stage-on').checked=true;"></select></div>
+          <div class="ev-dstage-n" data-tx>Записват се две стъпки с една и съща дата: декорацията и етапът.</div>
+        </div>
       </div>
 
       <!-- v1.5.1: Stage context — за decoration & progress (показва се conditionally) -->
@@ -3186,7 +3200,7 @@ h1,h2,h3,.serif{font-family:'Tenor Sans',sans-serif;}
 <script type="module" src="./app.js"></script>
 <script>
 // ══ DATA ══
-const APP_VERSION = 'v1.56.0';
+const APP_VERSION = 'v1.57.0';
 
 // ── Stage constants ──────────────────────────────────────────
 // ══ РЕЧНИК (v1.26.0, Е6) ═══════════════════════════════════════════════════
@@ -3755,6 +3769,7 @@ Object.assign(EN_TX,{"✓ има {h} г · остават {l} г": "✓ {h} g in
 Object.assign(EN_TX,{"Няма връзка с интернет": "No internet connection", "Входът в Google беше прекъснат": "Google sign-in was interrupted", "Google не даде достъп": "Google did not grant access", "Синхронизацията не е настроена": "Sync is not set up", "Неуспешно: {e}": "Failed: {e}", "телефон": "phone", "компютър": "computer", "<div style=\"font-size:11px;color:var(--tx2);line-height:1.5;margin-bottom:8px;\"><b>Синхронизация с Google Drive</b><br>Пренася данните между твоите устройства през твоя Google Drive. Изключена е, докато не я включиш; данните остават и на устройството.</div>": "<div style=\"font-size:11px;color:var(--tx2);line-height:1.5;margin-bottom:8px;\"><b>Google Drive sync</b><br>Moves your data between your own devices through your Google Drive. It stays off until you turn it on; the data also stays on the device.</div>", "<button type=\"button\" onclick=\"syncConnect()\" class=\"btn bg btn-sm\" id=\"sync-on\" style=\"width:100%;padding:10px;\">☁ Включи синхронизацията</button>": "<button type=\"button\" onclick=\"syncConnect()\" class=\"btn bg btn-sm\" id=\"sync-on\" style=\"width:100%;padding:10px;\">☁ Turn on sync</button>", "Още не е синхронизирано на това устройство.": "Not synced on this device yet.", "Промените тук не са сравнени с Drive.": "Changes here have not been compared with Drive.", "{n} промяна за изпращане.": "{n} change to send.", "{n} промени за изпращане.": "{n} changes to send.", "Няма неизпратени промени.": "No unsent changes.", "Последно взето {w}.": "Last taken {w}.", "Последно изпратено {w}.": "Last sent {w}.", "В Drive: от {d}, {w}.": "In Drive: from {d}, {w}.", "☁ <b>Google Drive</b><br>": "☁ <b>Google Drive</b><br>", "<button type=\"button\" onclick=\"syncSend()\" id=\"sync-send\" class=\"btn bg btn-sm\" style=\"flex:1;padding:9px;\">⬆ Изпрати</button>": "<button type=\"button\" onclick=\"syncSend()\" id=\"sync-send\" class=\"btn bg btn-sm\" style=\"flex:1;padding:9px;\">⬆ Send</button>", "<button type=\"button\" onclick=\"syncTake()\" id=\"sync-take\" class=\"btn bg btn-sm\" style=\"flex:1;padding:9px;\">⬇ Вземи</button>": "<button type=\"button\" onclick=\"syncTake()\" id=\"sync-take\" class=\"btn bg btn-sm\" style=\"flex:1;padding:9px;\">⬇ Take</button>", "<button type=\"button\" onclick=\"syncDisconnect()\" class=\"btn bg btn-sm\" style=\"width:100%;padding:9px;margin-top:8px;color:var(--accent);\">Изключи синхронизацията</button>": "<button type=\"button\" onclick=\"syncDisconnect()\" class=\"btn bg btn-sm\" style=\"width:100%;padding:9px;margin-top:8px;color:var(--accent);\">Turn off sync</button>", "Вход в Google…": "Signing in to Google…", "Свързано. В Drive вече има данни — „Вземи“ или „Изпрати“.": "Connected. Drive already has data — “Take” or “Send”.", "Свързано. Натисни „Изпрати“, за да качиш данните.": "Connected. Press “Send” to upload your data.", "Изключи синхронизацията на това устройство?\n\nДанните тук и копието в Drive остават. Спира само преносът.": "Turn off sync on this device?\n\nThe data here and the copy in Drive stay. Only the transfer stops.", "Синхронизацията е изключена": "Sync turned off", "Данните тук изглеждат непълни — изпращането е спряно. Първо ги възстанови.": "The data here looks incomplete — sending is stopped. Restore it first.", "Изпращане…": "Sending…", "В Drive има версия от {d} ({w}), която това устройство не е взело.\n\nАко изпратиш, тя ще бъде заменена (пази се едно предишно копие).": "Drive has a version from {d} ({w}) that this device has not taken.\n\nIf you send, it will be replaced (one previous copy is kept).", "Тук има {l} записа, а в Drive — {r}. Ще замениш по-пълните данни с по-малко.": "This device has {l} records and Drive has {r}. You would replace the fuller data with less.", "\n\nИзпрати все пак?": "\n\nSend anyway?", "Изпратено в Drive": "Sent to Drive", "Проверка в Drive…": "Checking Drive…", "В Drive още няма данни. Първо „Изпрати“ от другото устройство.": "There is no data in Drive yet. First “Send” from the other device.", "Вече имаш тази версия": "You already have this version", "Вземи данните от Drive?\n\nВерсия от {d}, {w} ({r} записа).\nТЯ ЩЕ ЗАМЕНИ данните на това устройство ({l} записа).": "Take the data from Drive?\n\nVersion from {d}, {w} ({r} records).\nIT WILL REPLACE the data on this device ({l} records).", "\n\n⚠ Тук има {n} промяна, която не е изпратена — ще се загуби.": "\n\n⚠ There is {n} change here that has not been sent — it will be lost.", "\n\n⚠ Тук има {n} промени, които не са изпратени — ще се загубят.": "\n\n⚠ There are {n} changes here that have not been sent — they will be lost.", "\n\n⚠ Данните на това устройство още не са сравнени с Drive. Ако тук има нещо ново, първо го изпрати.": "\n\n⚠ The data on this device has not been compared with Drive yet. If there is anything new here, send it first.", "\n\n⚠ В Drive има много по-малко записи, отколкото тук.": "\n\n⚠ Drive has far fewer records than this device.", "\n\n⚠ Данните са изпратени от по-нова версия на Глина ({v}). По-добре първо обнови приложението.": "\n\n⚠ The data was sent from a newer version of Glina ({v}). Better update the app first.", "\n\nПродължи?": "\n\nContinue?", "Взимане…": "Taking…", "Взето от Drive": "Taken from Drive"}); // v1.54.0: синхронизация с Drive
 Object.assign(EN_TX,{"<div class=\"rw-hint\">Отметни всяка съставка, когато я претеглиш. Ако си претеглила друго количество, натисни грамовете и впиши реалното.</div>": "<div class=\"rw-hint\">Tick each ingredient when you have weighed it. If you weighed a different amount, tap the grams and enter the real one.</div>", "Партида": "Batch", "Дата": "Date", "За": "For", "—": "—", "потапяне": "dipping", "четка": "brushing", "спрей": "spraying", "Вода (мл)": "Water (ml)", "Гъстота (SG)": "Density (SG)", "Извън рецептата": "Outside the recipe", "напр. CMC 0,2 %, 3 капки английска сол": "e.g. CMC 0.2 %, 3 drops of Epsom salt", "Останало": "Left", "Останало, г (по избор)": "Left, g (optional)", "Бележка": "Note", "Извади съставките от наличностите": "Take the ingredients out of stock", "Откажи": "Cancel", "Запази": "Save", "Изтрий партидата": "Delete batch", "Затвори": "Close", "1,45": "1.45", "Партиди": "Batches", "+ Партида (през „Приготви“)": "+ Batch (via “Prepare”)", "<span class=\"rc-stk\">в наличност</span>": "<span class=\"rc-stk\">in stock</span>", "В наличност": "In stock", "Реално претеглено, г": "Real weighed amount, g", "Реално претеглено": "Real weighed amount", "<small>г</small>": "<small>g</small>", "план {g} г": "plan {g} g", "<small class=\"pl\">✎</small>": "<small class=\"pl\">✎</small>", "{n} съставка е с реално количество, различно от плана.": "{n} ingredient has a real amount different from the plan.", "{n} съставки са с реални количества, различни от плана.": "{n} ingredients have real amounts different from the plan.", "<button type=\"button\" class=\"btn bp rw-save\" id=\"rw-save\" onclick=\"openBatchNew()\">Запиши партидата</button>": "<button type=\"button\" class=\"btn bp rw-save\" id=\"rw-save\" onclick=\"openBatchNew()\">Save the batch</button>", "<div class=\"rw-save-n\">Записва какво е претеглено, водата и колко е останало, и изважда съставките от наличностите.</div>": "<div class=\"rw-save-n\">Records what was weighed, the water and how much is left, and takes the ingredients out of stock.</div>", "Пълно": "Full", "~½": "~½", "Малко": "Little", "Свършило": "Used up", "Грамовете трябва да са неотрицателно число": "Grams must be a non-negative number", "Сухо: {d} г (основа {b} г + добавки {a} г)": "Dry: {d} g (base {b} g + additives {a} g)", "Различно от плана: ": "Different from the plan: ", " г (план {g})": " g (plan {g})", "Наличностите няма да се променят.": "Stock will not change.", " г</b>": " g</b>", ": има само {h} г → 0 г (липсват {m} г)": ": only {h} g → 0 g ({m} g missing)", ": количеството не е въведено — не се пипа": ": amount not entered — left as is", ": в Wishlist — не се пипа": ": on the Wishlist — left as is", ": няма го в материалите": ": not in materials", "Нова партида": "New batch", "Извадено от наличностите при записа: ": "Taken out of stock when saved: ", "изтрит материал": "deleted material", " г": " g", "При записа нищо не е извадено от наличностите.": "Nothing was taken out of stock when saved.", "Въведи партидата (грамове основа)": "Enter the batch (grams of base)", "SG трябва да е между 1 и 3": "SG must be between 1 and 3", "Въведи дата": "Enter a date", "Трябва да е неотрицателно число": "Must be a non-negative number", "Партидата е обновена": "Batch updated", "Партидата е записана; наличностите са намалени": "Batch saved; stock reduced", "Партидата е записана": "Batch saved", "Изтрий партидата от {d}?": "Delete the batch from {d}?", "Да върна ли в наличностите извадените при записа количества?\n\n": "Put the amounts taken out when saving back into stock?\n\n", "Партидата е изтрита": "Batch deleted", "{n} в наличност": "{n} in stock", "всички са свършили": "all used up", "няма": "none", "{g} г сухо": "{g} g dry", "вода {w} мл": "water {w} ml", "остават ~{g} г": "~{g} g left", "Смени колко е останало": "Change how much is left", "<div class=\"rd-empty\">Още няма записани партиди. Забъркай я през „Приготви“ и натисни „Запиши партидата“.</div>": "<div class=\"rd-empty\">No batches yet. Mix it via “Prepare” and press “Save the batch”.</div>"}); // v1.55.0: партиди
 Object.assign(EN_TX,{"Отвътре": "Inside", "Отвън": "Outside", "Какво смяташ да сложиш. С какво реално е глазирано се записва като стъпка „Декорация“.": "What you plan to use. What it was actually glazed with is recorded as a “Decoration” step.", "изтрита рецепта": "deleted recipe", "изтрит материал": "deleted material", "{n} слой": "{n} coat", "{n} слоя": "{n} coats", "от серията": "from the series", "Декорация": "Decoration", "Планирана глазура": "Planned glaze", "глазирано {d}": "glazed {d}", "планирана": "planned", "планирана глазура": "planned glaze"}); // v1.56.0
+Object.assign(EN_TX,{"Партида": "Batch", "Отбележи и етап": "Also mark the stage", "Етап": "Stage", "Записват се две стъпки с една и съща дата: декорацията и етапът.": "Two steps are saved with the same date: the decoration and the stage.", "— без партида —": "— no batch —", "Добавено: декорация и етап „{s}“": "Added: decoration and stage “{s}”", "партида {d}": "batch {d}", "изтрита партида": "deleted batch", "за {n} изделие": "for {n} piece", "за {n} изделия": "for {n} pieces", "Нанесена на: ": "Applied to: ", "{g} г сухо": "{g} g dry"}); // v1.57.0
 function tx(s){if(LANG==='bg'||s==null)return s;var v=EN_TX[s];return v!=null?v:s;}
 // Вградени стойности, пазени в записа като български текст (техника от списъка,
 // стандартните категории). Записът не се пипа — превежда се само показаното.
@@ -4504,6 +4519,8 @@ function eventIcon(e){
 var curEventType=null;
 var curEventEditId=null; // null = new event
 var _decMaterialIds=[]; // working array for decoration material multi-select
+var _decBatchSel={}; // v1.57.0: {recipeId: batchId} — коя партида е нанесена
+var _evDecStageTouched=false;
 
 // Valid stage values for each decoration technique (from EVENT_SCHEMA.md)
 var _DEC_VALID_STAGES={
@@ -4608,6 +4625,8 @@ function openEventMo(type,editId){
   curEventEditId=editId||null;
   evPh=ev&&Array.isArray(ev.photos)?[...ev.photos]:[];
   _decMaterialIds=ev&&ev.data&&Array.isArray(ev.data.materialIds)?[...ev.data.materialIds]:[];
+  _decBatchSel=ev&&ev.data&&ev.data.batches&&typeof ev.data.batches==='object'?Object.assign({},ev.data.batches):{};
+  _evDecStageTouched=false;
 
   // Title + type label
   document.getElementById('mo-event-t').textContent=editId?tx('Редактирай стъпка'):tx('Нова стъпка');
@@ -4635,6 +4654,8 @@ function openEventMo(type,editId){
         _atVal=ev.data.appliedAtStage||ev.data.atStage||'';
       }
       _atStageEl.value=_atVal;
+      // v1.57.0: нова декорация — „На етап“ е текущият етап на записа
+      if(!ev&&type==='decoration'){var _sj=_evSubject(),_cs=_sj&&_sj.obj.stage;if(_cs&&[].some.call(_atStageEl.options,function(o){return o.value===_cs;}))_atStageEl.value=_cs;}
     }
   }
 
@@ -4650,6 +4671,9 @@ function openEventMo(type,editId){
     document.getElementById('ev-dec-application').value=ev&&ev.data&&ev.data.application?ev.data.application:'';
     document.getElementById('ev-dec-coverage').value=ev&&ev.data&&ev.data.coverage?ev.data.coverage:'';
     document.getElementById('ev-dec-layers').value=ev&&ev.data&&ev.data.layers?ev.data.layers:'';
+    // v1.57.0: „и етап“ — само за нова стъпка
+    var _dsw=document.getElementById('ev-dec-stage-wrap');_dsw.style.display=ev?'none':'';
+    if(!ev){document.getElementById('ev-dec-stage-val').innerHTML=document.getElementById('ev-stage-value').innerHTML;}
     onDecTechniqueChange();
   } else if(type==='firing'){
     document.getElementById('ev-fields-firing').style.display='';
@@ -4740,6 +4764,7 @@ function _populateFiringProfilePicker(selectedId){
 // When decoration technique changes — update fields visibility
 function onDecTechniqueChange(){
   var t=document.getElementById('ev-dec-technique').value;
+  _evDecStageDefault(t);
   // Layers
   document.getElementById('ev-dec-layers-wrap').style.display=_decHasLayers(t)?'':'none';
   // Materials
@@ -4750,6 +4775,40 @@ function onDecTechniqueChange(){
   }
 }
 
+
+// v1.57.0: „Отбележи и етап“ по подразбиране — глазиране на неглазирано изделие
+// предлага „Глазирано“; иначе е изключено. Щом потребителят го пипне, не се пипа.
+function _evDecStageDefault(t){
+  var w=document.getElementById('ev-dec-stage-wrap');if(!w||w.style.display==='none'||_evDecStageTouched)return;
+  var sj=_evSubject(),cur=sj?normalizeStageValue(sj.obj.stage||'wet'):'wet';
+  var on=t==='glaze'&&!isTerminalStage(cur)&&resolveStageIdx(cur)<resolveStageIdx('glazed');
+  document.getElementById('ev-dec-stage-on').checked=on;
+  document.getElementById('ev-dec-stage-val').value=on?'glazed':cur;
+}
+// v1.57.0: партида за всяка избрана рецепта, която има партиди. По подразбиране —
+// най-новата несвършила; „— без партида —“ също е избор.
+function _renderDecBatches(){
+  var wrap=document.getElementById('ev-dec-batches-wrap'),box=document.getElementById('ev-dec-batches');if(!wrap||!box)return;
+  var rows=[];
+  _decMaterialIds.forEach(function(ref){
+    if(ref.indexOf('rec:')!==0)return;
+    var rid=ref.slice(4),r=DB.recipes.find(function(x){return x.id===rid;});if(!r)return;
+    var list=batchesSorted(r);if(!list.length)return;
+    if(!(rid in _decBatchSel)){var lv=list.find(function(b){return b.left!=='empty';});_decBatchSel[rid]=lv?lv.id:'';}
+    rows.push('<div class="ev-dbt"><span>'+_pdE(_recDisplayName(r))+'</span><select aria-label="'+tx('Партида')+'" onchange="_decBatchSel[\''+rid+'\']=this.value">'
+      +'<option value="">'+tx('— без партида —')+'</option>'
+      +list.map(function(b){return '<option value="'+b.id+'"'+(_decBatchSel[rid]===b.id?' selected':'')+'>'+_pdE((b.date||'—')+' · '+txf(tx('{g} г сухо'),{g:_recF(b.dry||0)})+' · '+tx(BATCH_LL[b.left||'full']))+'</option>';}).join('')
+      +'</select></div>');
+  });
+  wrap.style.display=rows.length?'':'none';
+  box.innerHTML=rows.join('');
+}
+// Записите (изделия и серии), чиито стъпки сочат тази партида.
+function _batchUses(rid,bid){
+  return DB.pieces.concat(DB.series||[]).filter(function(p){
+    return p&&_decoEvents(p,false).some(function(e){return e.data&&e.data.batches&&e.data.batches[rid]===bid;});
+  });
+}
 // Populate the material picker dropdown for decoration
 function _populateDecMaterialPicker(technique){
   var sel=document.getElementById('ev-dec-material-pick');
@@ -4793,6 +4852,7 @@ function removeDecMaterial(idx){
 function _renderDecMaterialChips(){
   var el=document.getElementById('ev-dec-materials-chips');
   if(!el)return;
+  _renderDecBatches(); // v1.57.0
   if(_decMaterialIds.length===0){
     el.innerHTML=tx('<span style="font-size:11px;color:var(--tx3);font-style:italic;">няма избрани</span>');
     return;
@@ -4825,7 +4885,9 @@ function _resolveMaterialRef(ref){
 }
 
 // Save event
+var _decStageEv=null;
 function saveEvent(){
+  _decStageEv=null;
   var _subj=_evSubject();
   if(!_subj){toast(t('msg.greshka-nyama-izbrano-izdelie'));return;}
   var piece=_subj.obj;
@@ -4860,6 +4922,14 @@ function saveEvent(){
     // v1.5.1: appliedAtStage (optional)
     var _atDec=document.getElementById('ev-at-stage');
     if(_atDec&&_atDec.value)ev.data.appliedAtStage=_atDec.value;
+    // v1.57.0: партидите на избраните рецепти
+    var _bs={};ev.data.materialIds.forEach(function(ref){if(ref.indexOf('rec:')===0&&_decBatchSel[ref.slice(4)])_bs[ref.slice(4)]=_decBatchSel[ref.slice(4)];});
+    if(Object.keys(_bs).length)ev.data.batches=_bs;
+    // v1.57.0: „и етап“ — втора стъпка със същата дата
+    if(!curEventEditId&&document.getElementById('ev-dec-stage-on').checked){
+      var _sv=document.getElementById('ev-dec-stage-val').value;
+      if(_sv){if(!ev.date)ev.date=_todayISO();_decStageEv={id:uid(),type:'stage',date:ev.date,note:'',photos:[],data:{stageValue:_sv}};}
+    }
   } else if(curEventType==='progress'){
     // v1.5.1: atStage (optional)
     var _atProg=document.getElementById('ev-at-stage');
@@ -4923,8 +4993,10 @@ function saveEvent(){
   } else {
     piece.events.push(ev);
   }
+  if(_decStageEv){piece.events.push(_decStageEv);} // v1.57.0: след декорацията — етапът
   piece.updatedAt=new Date().toISOString();
   recomputePieceStage(piece);
+  if(_subj.kind==='series')_seriesMembers(piece.id).forEach(recomputePieceStage); // v1.57.0: отделените парчета поемат общата стъпка веднага
   save();
   closeMo('mo-event');
   // v1.16.3: refresh the pieces list too, not just the detail — otherwise the
@@ -4932,7 +5004,8 @@ function saveEvent(){
   // navigating away and back.
   if(typeof renderPieces==='function')renderPieces();
   if(_subj.kind==='series')openSeriesDet(curSeries);else openPieceDet(curPiece); // refresh timeline
-  toast(curEventEditId?tx('Обновено'):tx('Добавено!'));
+  toast(curEventEditId?tx('Обновено'):_decStageEv?txf(tx('Добавено: декорация и етап „{s}“'),{s:stageLabel(_decStageEv.data.stageValue)}):tx('Добавено!'));
+  _decStageEv=null;
   curEventType=null;
   curEventEditId=null;
 }
@@ -7196,7 +7269,9 @@ function _decoRowHtml(e){
   var d=e.data||{},ids=d.materialIds||[];
   var mats=ids.map(function(ref){
     var k=ref.slice(0,4),id=ref.slice(4);
-    if(k==='rec:'){var r=DB.recipes.find(function(x){return x.id===id;});return r?'<button type="button" class="rd-link" onclick="openRecipeDet(\''+r.id+'\')">'+_pdE(_recDisplayName(r))+'</button>':_pdE(tx('изтрита рецепта'));}
+    if(k==='rec:'){var r=DB.recipes.find(function(x){return x.id===id;});if(!r)return _pdE(tx('изтрита рецепта'));
+      var bid=d.batches&&d.batches[id],b=bid?(r.batches||[]).find(function(x){return x.id===bid;}):null;
+      return '<button type="button" class="rd-link" onclick="openRecipeDet(\''+r.id+'\')">'+_pdE(_recDisplayName(r))+'</button>'+(b?' <span class="pd-deco-b">'+_pdE(txf(tx('партида {d}'),{d:b.date||'—'}))+'</span>':bid?' <span class="pd-deco-b">'+tx('изтрита партида')+'</span>':'');}
     if(k==='mat:'){var m=DB.materials.find(function(x){return x.id===id;});return m?'<button type="button" class="rd-link" onclick="openMatDet(\''+m.id+'\')">'+_pdE(m.name)+'</button>':_pdE(tx('изтрит материал'));}
     return _pdE(ref);
   });
@@ -8241,6 +8316,7 @@ function _btOpen(r,b){
   document.getElementById('bt-deduct').checked=true;
   var dd=document.getElementById('bt-ded-done');
   dd.innerHTML=ed?(b.deducted&&b.deducted.length?'<div class="bt-ded" style="margin-left:0">'+tx('Извадено от наличностите при записа: ')+b.deducted.map(function(x){var m=DB.materials.find(function(mm){return mm.id===x.matId;});return _pdE(m?m.name:tx('изтрит материал'))+' '+_recF(x.g)+tx(' г');}).join(', ')+'</div>':'<div class="bt-ded" style="margin-left:0">'+tx('При записа нищо не е извадено от наличностите.')+'</div>'):'';
+  if(ed){var _us=_batchUses(r.id,b.id);if(_us.length)dd.innerHTML+='<div class="bt-ded" style="margin-left:0">'+tx('Нанесена на: ')+_us.map(function(p){return _pdE(p.name||'—');}).join(', ')+'</div>';}
   document.getElementById('bt-del').style.display=ed?'':'none';
   _btDedDraw();
   openMo('mo-batch');
@@ -8313,7 +8389,7 @@ function _renderRecBatches(r){
   el.innerHTML=list.length?list.map(function(b){
     var dv=(b.items||[]).filter(function(x){return x.dev;}).length;
     return '<div class="bt-li'+(b.left==='empty'?' empty':'')+'"><div class="bt-m" role="button" tabindex="0" onclick="openBatchEdit(\''+b.id+'\')"><div class="bt-t">'+_pdE(b.date||'—')+' · '+txf(tx('{g} г сухо'),{g:_recF(b.dry||0)})+(dv?' · ⚠':'')+'</div>'
-      +'<div class="bt-s">'+_pdE([b.water!=null?txf(tx('вода {w} мл'),{w:_recF(b.water)}):'',b.sg!=null?'SG '+String(b.sg).replace('.',','):'',b.use?tx(BATCH_UL[b.use]):'',b.extras||'',b.leftG!=null&&b.left!=='empty'?txf(tx('остават ~{g} г'),{g:_recF(b.leftG)}):''].filter(Boolean).join(' · '))+'</div></div>'
+      +'<div class="bt-s">'+_pdE([b.water!=null?txf(tx('вода {w} мл'),{w:_recF(b.water)}):'',b.sg!=null?'SG '+String(b.sg).replace('.',','):'',b.use?tx(BATCH_UL[b.use]):'',b.extras||'',b.leftG!=null&&b.left!=='empty'?txf(tx('остават ~{g} г'),{g:_recF(b.leftG)}):'',(function(){var n=_batchUses(r.id,b.id).length;return n?txf(n===1?tx('за {n} изделие'):tx('за {n} изделия'),{n:n}):'';})()].filter(Boolean).join(' · '))+'</div></div>'
       +'<button type="button" class="bt-left '+(b.left||'full')+'" title="'+tx('Смени колко е останало')+'" onclick="batchSetLeft(\''+b.id+'\')">'+tx(BATCH_LL[b.left||'full'])+'</button></div>';
   }).join(''):tx('<div class="rd-empty">Още няма записани партиди. Забъркай я през „Приготви“ и натисни „Запиши партидата“.</div>');
 }
