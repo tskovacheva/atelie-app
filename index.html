@@ -985,11 +985,21 @@ h1,h2,h3,.serif{font-family:'Tenor Sans',sans-serif;}
 .pd-unit.split{background:var(--primary-soft);border-color:var(--primary);cursor:pointer;}
 .pd-unit.out{background:var(--errbg);border-color:rgba(168,74,60,.4);cursor:pointer;}
 .pi-hint{font-size:11.5px;color:var(--tx3);margin-top:4px;line-height:1.45;}
+.ev-serhint{font-size:12.5px;line-height:1.5;color:var(--tx2);background:var(--bg2);border-left:3px solid var(--accent);padding:8px 11px;border-radius:6px;margin:-4px 0 12px;}
 .ev-dstage{margin:4px 0 12px;padding:8px 11px;border-radius:9px;background:var(--bg2);}
 .ev-dstage select{margin-top:2px;}
 .ev-dstage-n{font-size:11.5px;color:var(--tx3);margin-top:6px;line-height:1.45;}
 .ev-dbt{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;}
 .ev-dbt span{font-size:12.5px;color:var(--tx2);}
+.pc-selbar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:120;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-top:1px solid var(--bdr2);box-shadow:0 -4px 14px rgba(0,0,0,.08);}
+.pc-selbar span{flex:1;font-size:13.5px;color:var(--tx2);}
+.pc-selbar .btn{width:auto;margin:0;padding:10px 14px;min-height:44px;}
+#pc-sel-toggle[aria-pressed="true"]{background:var(--primary);color:#fff;border-color:var(--primary);}
+.pc.sel,.pc-mc.sel,.pcr.sel{outline:3px solid var(--primary);outline-offset:-3px;}
+.pc .ck-sel,.pc-mc .ck-sel,.pcr .ck-sel{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--surface);border:2px solid var(--primary);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;z-index:2;}
+.pc,.pc-mc,.pcr{position:relative;}
+.pc.sel .ck-sel,.pc-mc.sel .ck-sel,.pcr.sel .ck-sel{background:var(--primary);color:#fff;}
+body.pc-selecting #sc-pieces .pcg,body.pc-selecting #sc-pieces .pcls{padding-bottom:80px;}
 .pd-deco-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin:12px 0 4px;}
 .pd-deco{padding:6px 0;border-bottom:1px solid var(--bdr);}
 .pd-deco:last-child{border-bottom:none;}
@@ -1171,6 +1181,7 @@ h1,h2,h3,.serif{font-family:'Tenor Sans',sans-serif;}
         <input class="srch" type="search" id="pc-search" placeholder="Търси по име, код, глина, техника…" oninput="debounce(renderPieces,'pc-search',200)" data-txp>
         <div class="pc-seg" role="group" aria-label="Изглед" data-txa><button type="button" id="pc-v-gal" onclick="setPcView('gal')" data-tx>Галерия</button><button type="button" id="pc-v-list" onclick="setPcView('list')" data-tx>Списък</button></div>
         <button type="button" class="pc-fbtn" id="pc-filter-toggle" onclick="togglePcFilters()"><span data-tx>Филтри</span><span id="pc-filter-badge"></span></button>
+        <button type="button" class="pc-fbtn" id="pc-sel-toggle" onclick="pcSelMode()" aria-pressed="false" data-tx>Избери</button>
         <select class="pc-sort" id="pc-sort" aria-label="Подреди" onchange="setPcSort(this.value)" data-txa><option value="upd" data-tx>Последна промяна</option><option value="date" data-tx>Най-нови</option><option value="name" data-tx>Име А–Я</option></select>
       </div>
       <aside class="pc-side" id="pc-side"></aside>
@@ -1178,6 +1189,12 @@ h1,h2,h3,.serif{font-family:'Tenor Sans',sans-serif;}
       <div id="pieces-grid" class="pcg"></div>
       <div id="pc-more"></div>
     </div>
+  </div>
+  <!-- v1.58.0: групово действие — лента за избраните -->
+  <div class="pc-selbar" id="pc-selbar" style="display:none">
+    <span id="pc-sel-n"></span>
+    <button type="button" class="btn bp" id="pc-sel-step" onclick="pcSelStep()" data-tx>Стъпка за избраните</button>
+    <button type="button" class="btn bg" onclick="pcSelMode(false)" data-tx>Откажи</button>
   </div>
 </div>
 
@@ -2490,6 +2507,7 @@ h1,h2,h3,.serif{font-family:'Tenor Sans',sans-serif;}
       <div class="f"><label data-t="ui.tip-stapka">Тип стъпка</label>
         <div id="ev-type-display" style="padding:10px 12px;background:var(--primary-soft);color:var(--primary);border-radius:10px;font-weight:600;font-size:13px;"></div>
       </div>
+      <div class="ev-serhint" id="ev-ser-hint" style="display:none"></div>
       <div class="f"><label data-t="ui.data">Дата</label><input type="date" id="ev-date"></div>
 
       <!-- Stage-specific -->
@@ -3200,7 +3218,7 @@ h1,h2,h3,.serif{font-family:'Tenor Sans',sans-serif;}
 <script type="module" src="./app.js"></script>
 <script>
 // ══ DATA ══
-const APP_VERSION = 'v1.57.0';
+const APP_VERSION = 'v1.58.1';
 
 // ── Stage constants ──────────────────────────────────────────
 // ══ РЕЧНИК (v1.26.0, Е6) ═══════════════════════════════════════════════════
@@ -3770,6 +3788,8 @@ Object.assign(EN_TX,{"Няма връзка с интернет": "No internet c
 Object.assign(EN_TX,{"<div class=\"rw-hint\">Отметни всяка съставка, когато я претеглиш. Ако си претеглила друго количество, натисни грамовете и впиши реалното.</div>": "<div class=\"rw-hint\">Tick each ingredient when you have weighed it. If you weighed a different amount, tap the grams and enter the real one.</div>", "Партида": "Batch", "Дата": "Date", "За": "For", "—": "—", "потапяне": "dipping", "четка": "brushing", "спрей": "spraying", "Вода (мл)": "Water (ml)", "Гъстота (SG)": "Density (SG)", "Извън рецептата": "Outside the recipe", "напр. CMC 0,2 %, 3 капки английска сол": "e.g. CMC 0.2 %, 3 drops of Epsom salt", "Останало": "Left", "Останало, г (по избор)": "Left, g (optional)", "Бележка": "Note", "Извади съставките от наличностите": "Take the ingredients out of stock", "Откажи": "Cancel", "Запази": "Save", "Изтрий партидата": "Delete batch", "Затвори": "Close", "1,45": "1.45", "Партиди": "Batches", "+ Партида (през „Приготви“)": "+ Batch (via “Prepare”)", "<span class=\"rc-stk\">в наличност</span>": "<span class=\"rc-stk\">in stock</span>", "В наличност": "In stock", "Реално претеглено, г": "Real weighed amount, g", "Реално претеглено": "Real weighed amount", "<small>г</small>": "<small>g</small>", "план {g} г": "plan {g} g", "<small class=\"pl\">✎</small>": "<small class=\"pl\">✎</small>", "{n} съставка е с реално количество, различно от плана.": "{n} ingredient has a real amount different from the plan.", "{n} съставки са с реални количества, различни от плана.": "{n} ingredients have real amounts different from the plan.", "<button type=\"button\" class=\"btn bp rw-save\" id=\"rw-save\" onclick=\"openBatchNew()\">Запиши партидата</button>": "<button type=\"button\" class=\"btn bp rw-save\" id=\"rw-save\" onclick=\"openBatchNew()\">Save the batch</button>", "<div class=\"rw-save-n\">Записва какво е претеглено, водата и колко е останало, и изважда съставките от наличностите.</div>": "<div class=\"rw-save-n\">Records what was weighed, the water and how much is left, and takes the ingredients out of stock.</div>", "Пълно": "Full", "~½": "~½", "Малко": "Little", "Свършило": "Used up", "Грамовете трябва да са неотрицателно число": "Grams must be a non-negative number", "Сухо: {d} г (основа {b} г + добавки {a} г)": "Dry: {d} g (base {b} g + additives {a} g)", "Различно от плана: ": "Different from the plan: ", " г (план {g})": " g (plan {g})", "Наличностите няма да се променят.": "Stock will not change.", " г</b>": " g</b>", ": има само {h} г → 0 г (липсват {m} г)": ": only {h} g → 0 g ({m} g missing)", ": количеството не е въведено — не се пипа": ": amount not entered — left as is", ": в Wishlist — не се пипа": ": on the Wishlist — left as is", ": няма го в материалите": ": not in materials", "Нова партида": "New batch", "Извадено от наличностите при записа: ": "Taken out of stock when saved: ", "изтрит материал": "deleted material", " г": " g", "При записа нищо не е извадено от наличностите.": "Nothing was taken out of stock when saved.", "Въведи партидата (грамове основа)": "Enter the batch (grams of base)", "SG трябва да е между 1 и 3": "SG must be between 1 and 3", "Въведи дата": "Enter a date", "Трябва да е неотрицателно число": "Must be a non-negative number", "Партидата е обновена": "Batch updated", "Партидата е записана; наличностите са намалени": "Batch saved; stock reduced", "Партидата е записана": "Batch saved", "Изтрий партидата от {d}?": "Delete the batch from {d}?", "Да върна ли в наличностите извадените при записа количества?\n\n": "Put the amounts taken out when saving back into stock?\n\n", "Партидата е изтрита": "Batch deleted", "{n} в наличност": "{n} in stock", "всички са свършили": "all used up", "няма": "none", "{g} г сухо": "{g} g dry", "вода {w} мл": "water {w} ml", "остават ~{g} г": "~{g} g left", "Смени колко е останало": "Change how much is left", "<div class=\"rd-empty\">Още няма записани партиди. Забъркай я през „Приготви“ и натисни „Запиши партидата“.</div>": "<div class=\"rd-empty\">No batches yet. Mix it via “Prepare” and press “Save the batch”.</div>"}); // v1.55.0: партиди
 Object.assign(EN_TX,{"Отвътре": "Inside", "Отвън": "Outside", "Какво смяташ да сложиш. С какво реално е глазирано се записва като стъпка „Декорация“.": "What you plan to use. What it was actually glazed with is recorded as a “Decoration” step.", "изтрита рецепта": "deleted recipe", "изтрит материал": "deleted material", "{n} слой": "{n} coat", "{n} слоя": "{n} coats", "от серията": "from the series", "Декорация": "Decoration", "Планирана глазура": "Planned glaze", "глазирано {d}": "glazed {d}", "планирана": "planned", "планирана глазура": "planned glaze"}); // v1.56.0
 Object.assign(EN_TX,{"Партида": "Batch", "Отбележи и етап": "Also mark the stage", "Етап": "Stage", "Записват се две стъпки с една и съща дата: декорацията и етапът.": "Two steps are saved with the same date: the decoration and the stage.", "— без партида —": "— no batch —", "Добавено: декорация и етап „{s}“": "Added: decoration and stage “{s}”", "партида {d}": "batch {d}", "изтрита партида": "deleted batch", "за {n} изделие": "for {n} piece", "за {n} изделия": "for {n} pieces", "Нанесена на: ": "Applied to: ", "{g} г сухо": "{g} g dry"}); // v1.57.0
+Object.assign(EN_TX,{"Избери": "Select", "Стъпка за избраните": "Step for the selected", "Откажи": "Cancel", "{n} избран": "{n} selected", "{n} избрани": "{n} selected", "Докосни изделия и серии, за да ги избереш": "Tap pieces and series to select them", "Няма избрани": "Nothing selected", "Нова стъпка за {n} записа": "New step for {n} records", "Добавено за {n} записа": "Added for {n} records"}); // v1.58.0
+Object.assign(EN_TX,{"Стъпката стига до неотделените {n} бр. Отделените парчета ({m}) не я получават — за тях я добави в самите тях или ги избери с „Избери“.": "The step reaches the {n} unsplit pieces. Split pieces ({m}) do not get it — add it to them directly or select them with “Select”.", "Всички бройки са отделени — тази стъпка няма да стигне до никое парче. Добави я в самите парчета или ги избери с „Избери“ в „Изделия“.": "All pieces are split — this step will not reach any of them. Add it to the pieces themselves or select them with “Select” in “Pieces”."}); // v1.58.1
 function tx(s){if(LANG==='bg'||s==null)return s;var v=EN_TX[s];return v!=null?v:s;}
 // Вградени стойности, пазени в записа като български текст (техника от списъка,
 // стандартните категории). Записът не се пипа — превежда се само показаното.
@@ -4561,6 +4581,62 @@ function _decHasLayers(technique){
   return technique==='glaze'||technique==='underglaze'||technique==='engobe';
 }
 
+
+// ══ v1.58.0: ГРУПОВО ДЕЙСТВИЕ ══
+// „Избери“ в „Изделия“ → отметнати изделия и серии → „Стъпка за избраните“: същият
+// диалог (етап или декорация + етап), записан за всеки. Серията получава една обща
+// стъпка, както при изпичането; отделено парче, чиято серия също е избрана, не
+// получава втора (общата стига до него). Изпичането се прави от „Изпичания“.
+var _evGroup=null; // [{obj, kind}] докато е отворен груповият диалог
+var _evGroupOpening=false;
+function pcTap(k,id){
+  if(!PC.sel){if(k==='s')openSeriesDet(id);else openPieceDet(id);return;}
+  var key=k+':'+id;if(PC.sel[key])delete PC.sel[key];else PC.sel[key]=true;
+  renderPieces();_pcSelBar();
+}
+function pcSelMode(on){
+  if(on===undefined)on=!PC.sel;
+  PC.sel=on?{}:null;
+  document.body.classList.toggle('pc-selecting',!!on);
+  var b=document.getElementById('pc-sel-toggle');if(b)b.setAttribute('aria-pressed',String(!!on));
+  renderPieces();_pcSelBar();
+}
+function _pcSelList(){
+  if(!PC.sel)return [];
+  var out=[],selSer={};
+  Object.keys(PC.sel).forEach(function(k){if(k.indexOf('s:')===0)selSer[k.slice(2)]=true;});
+  Object.keys(PC.sel).forEach(function(k){
+    var id=k.slice(2);
+    if(k.indexOf('s:')===0){var se=findSeries(id);if(se)out.push({obj:se,kind:'series'});}
+    else{var p=DB.pieces.find(function(x){return x.id===id;});if(p&&!(p.seriesId&&selSer[p.seriesId]))out.push({obj:p,kind:'piece'});}
+  });
+  return out;
+}
+function _pcSelBar(){
+  var bar=document.getElementById('pc-selbar');if(!bar)return;
+  bar.style.display=PC.sel?'':'none';if(!PC.sel)return;
+  var n=Object.keys(PC.sel).length;
+  document.getElementById('pc-sel-n').textContent=n?txf(n===1?tx('{n} избран'):tx('{n} избрани'),{n:n}):tx('Докосни изделия и серии, за да ги избереш');
+  document.getElementById('pc-sel-step').disabled=!n;
+}
+function pcSelStep(){
+  var g=_pcSelList();if(!g.length){toast(tx('Няма избрани'));return;}
+  _evGroup=g;
+  var pop=document.getElementById('ev-type-popup');
+  pop.querySelector('[onclick="openEventMo(\'firing\')"]').style.display='none';
+  pop.querySelector('[onclick="openEventMo(\'progress\')"]').style.display='none';
+  showEventTypePopup();
+}
+function _evGroupReset(){
+  _evGroup=null;
+  var pop=document.getElementById('ev-type-popup');if(!pop)return;
+  [].forEach.call(pop.querySelectorAll('button'),function(b){b.style.display='';});
+}
+// Най-изостаналият етап сред избраните (живите).
+function _evGroupStage(){
+  var st=(_evGroup||[]).map(function(x){return normalizeStageValue(x.obj.stage||'wet');}).filter(function(v){return !isTerminalStage(v);});
+  return st.sort(function(a,b){return resolveStageIdx(a)-resolveStageIdx(b);})[0]||'wet';
+}
 // Show popup chooser for event type
 function showEventTypePopup(){
   var p=document.getElementById('ev-type-popup');
@@ -4575,6 +4651,7 @@ function closeEvTypePopup(e){
   var p=document.getElementById('ev-type-popup');
   if(p){
     p.style.display='none';
+    if(_evGroup&&!_evGroupOpening)_evGroupReset(); // v1.58.0
     // Remove from stack
     var i = _overlayStack.length - 1;
     while (i >= 0) {
@@ -4589,6 +4666,7 @@ function closeEvTypePopup(e){
 // v1.20.0: стъпката се пише или върху изделие, или върху серия. Един собственик
 // във всеки момент — отворената детайлна страница решава кой е той.
 function _evSubject(){
+  if(_evGroup&&_evGroup.length)return _evGroup[0]; // v1.58.0: само за подразбиранията; записът минава през всички
   if(curSeries){
     var se=findSeries(curSeries);
     if(se)return {obj:se,kind:'series'};
@@ -4604,6 +4682,7 @@ function openEventMo(type,editId){
   var pop=document.getElementById('ev-type-popup');
   if(pop&&pop.style.display==='flex'){
     pop.style.display='none';
+    [].forEach.call(pop.querySelectorAll('button'),function(b){b.style.display='';}); // v1.58.0
     var pi = _overlayStack.length - 1;
     while (pi >= 0) {
       if (_overlayStack[pi].id === 'ev-type-popup') { _overlayStack.splice(pi,1); break; }
@@ -4629,7 +4708,8 @@ function openEventMo(type,editId){
   _evDecStageTouched=false;
 
   // Title + type label
-  document.getElementById('mo-event-t').textContent=editId?tx('Редактирай стъпка'):tx('Нова стъпка');
+  _evSeriesHint(type,editId); // v1.58.1
+  document.getElementById('mo-event-t').textContent=editId?tx('Редактирай стъпка'):_evGroup?txf(tx('Нова стъпка за {n} записа'),{n:_evGroup.length}):tx('Нова стъпка');
   var typeLabels={stage:tx('◆ Етап'),progress:tx('○ Прогрес'),firing:tx('🔥 Изпичане'),decoration:tx('✦ Декорация')};
   document.getElementById('ev-type-display').textContent=typeLabels[type]||type;
 
@@ -4655,14 +4735,14 @@ function openEventMo(type,editId){
       }
       _atStageEl.value=_atVal;
       // v1.57.0: нова декорация — „На етап“ е текущият етап на записа
-      if(!ev&&type==='decoration'){var _sj=_evSubject(),_cs=_sj&&_sj.obj.stage;if(_cs&&[].some.call(_atStageEl.options,function(o){return o.value===_cs;}))_atStageEl.value=_cs;}
+      if(!ev&&type==='decoration'){var _sj=_evSubject(),_cs=_evGroup?_evGroupStage():(_sj&&_sj.obj.stage);if(_cs&&[].some.call(_atStageEl.options,function(o){return o.value===_cs;}))_atStageEl.value=_cs;}
     }
   }
 
   // Show only relevant
   if(type==='stage'){
     document.getElementById('ev-fields-stage').style.display='';
-    var sv=ev&&ev.data&&ev.data.stageValue?ev.data.stageValue:'wet';
+    var sv=ev&&ev.data&&ev.data.stageValue?ev.data.stageValue:(_evGroup?_evGroupStage():'wet');
     document.getElementById('ev-stage-value').value=sv;
   } else if(type==='decoration'){
     document.getElementById('ev-fields-decoration').style.display='';
@@ -4776,11 +4856,24 @@ function onDecTechniqueChange(){
 }
 
 
+
+// v1.58.1: стъпка на серия с отделени парчета — казва до кого стига.
+function _evSeriesHint(type,editId){
+  var el=document.getElementById('ev-ser-hint');if(!el)return;
+  var sj=!_evGroup&&_evSubject();
+  if(!sj||sj.kind!=='series'||type==='firing'){el.style.display='none';return;}
+  var se=sj.obj,mem=_seriesMembers(se.id),rest=_seriesRemaining(se);
+  if(!mem.length){el.style.display='none';return;}
+  el.style.display='';
+  el.textContent=rest>0
+    ?txf(tx('Стъпката стига до неотделените {n} бр. Отделените парчета ({m}) не я получават — за тях я добави в самите тях или ги избери с „Избери“.'),{n:rest,m:mem.map(function(x){return x.name||'—';}).join(', ')})
+    :tx('Всички бройки са отделени — тази стъпка няма да стигне до никое парче. Добави я в самите парчета или ги избери с „Избери“ в „Изделия“.');
+}
 // v1.57.0: „Отбележи и етап“ по подразбиране — глазиране на неглазирано изделие
 // предлага „Глазирано“; иначе е изключено. Щом потребителят го пипне, не се пипа.
 function _evDecStageDefault(t){
   var w=document.getElementById('ev-dec-stage-wrap');if(!w||w.style.display==='none'||_evDecStageTouched)return;
-  var sj=_evSubject(),cur=sj?normalizeStageValue(sj.obj.stage||'wet'):'wet';
+  var sj=_evSubject(),cur=_evGroup?_evGroupStage():(sj?normalizeStageValue(sj.obj.stage||'wet'):'wet');
   var on=t==='glaze'&&!isTerminalStage(cur)&&resolveStageIdx(cur)<resolveStageIdx('glazed');
   document.getElementById('ev-dec-stage-on').checked=on;
   document.getElementById('ev-dec-stage-val').value=on?'glazed':cur;
@@ -4885,6 +4978,28 @@ function _resolveMaterialRef(ref){
 }
 
 // Save event
+
+// v1.58.0: записва стъпката (и етапа) за всеки избран. Първият вече я има от saveEvent.
+// Етапът се добавя само там, където записът още не е стигнал до него.
+function _evGroupApply(ev,stEv,first){
+  var now=new Date().toISOString(),n=0;
+  var stOk=function(o){if(!stEv)return false;var c=normalizeStageValue(o.stage||'wet');return !isTerminalStage(c)&&resolveStageIdx(c)<resolveStageIdx(stEv.data.stageValue);};
+  // при първия: махни етапа, ако не му трябва
+  if(stEv&&!stOk(first)){first.events=first.events.filter(function(x){return x!==stEv;});}
+  _evGroup.forEach(function(x){
+    var o=x.obj;ensurePieceEvents(o);
+    if(o!==first){
+      var c=JSON.parse(JSON.stringify(ev));c.id=uid();o.events.push(c);
+      if(stOk(o)){var s=JSON.parse(JSON.stringify(stEv));s.id=uid();o.events.push(s);}
+    }
+    if(ev.type==='stage'&&o!==first){}
+    o.updatedAt=now;recomputePieceStage(o);
+    if(x.kind==='series')_seriesMembers(o.id).forEach(recomputePieceStage);
+    n++;
+  });
+  save();if(typeof renderPieces==='function')renderPieces();
+  return n;
+}
 var _decStageEv=null;
 function saveEvent(){
   _decStageEv=null;
@@ -4993,7 +5108,14 @@ function saveEvent(){
   } else {
     piece.events.push(ev);
   }
+  if(!curEventEditId){var _ca=new Date().toISOString();ev.createdAt=_ca;if(_decStageEv)_decStageEv.createdAt=_ca;} // v1.58.1
   if(_decStageEv){piece.events.push(_decStageEv);} // v1.57.0: след декорацията — етапът
+  // v1.58.0: групата — същото за останалите (нови id; етап само където е нужен)
+  if(_evGroup&&!curEventEditId){
+    var _gn=_evGroupApply(ev,_decStageEv,piece);
+    _evGroupReset();closeMo('mo-event');pcSelMode(false);
+    toast(txf(tx('Добавено за {n} записа'),{n:_gn}));curEventType=null;_decStageEv=null;return;
+  }
   piece.updatedAt=new Date().toISOString();
   recomputePieceStage(piece);
   if(_subj.kind==='series')_seriesMembers(piece.id).forEach(recomputePieceStage); // v1.57.0: отделените парчета поемат общата стъпка веднага
@@ -5619,9 +5741,15 @@ function _effectiveEvents(o){
   });
   var shared=[];
   var myUnits=Array.isArray(o.units)?o.units.map(Number):null;
+  // v1.58.1: отделеното парче е различимо — общите етап, декорация и прогрес след
+  // отделянето не са негови. До него стигат само изпичанията (серията влиза в пещта
+  // цяла; бройките на плана ги ограничават). Сравнява се по момента на записа, ако го
+  // има, иначе по ден: стъпка от деня на отделянето още стига.
+  var splitAt=_splitAt(o);
   se.events.forEach(function(e){
     if(!e)return;
     if(stopDate&&e.date&&e.date>stopDate)return;
+    if(splitAt&&e.type!=='firing'&&_afterSplit(e,splitAt))return;
     // v1.35.0: стъпка на серията за определени бройки (изпичане от план) стига само
     // до отделено парче със същите номера.
     if(e.data&&Array.isArray(e.data.units)&&myUnits&&!e.data.units.some(function(u){return myUnits.indexOf(Number(u))>=0;}))return;
@@ -5630,6 +5758,14 @@ function _effectiveEvents(o){
     shared.push(c);
   });
   return shared.concat(own);
+}
+// v1.58.1: кога парчето е отделено от серията (подразделено парче пази момента на
+// първото отделяне). Стари записи без дата — без ограничение, както досега.
+function _splitAt(o){return (o&&(o.seriesSplitAt||o.createdAt))||'';}
+function _afterSplit(e,splitAt){
+  if(e.createdAt)return String(e.createdAt)>String(splitAt);
+  if(!e.date)return false;
+  return String(e.date)>String(splitAt).slice(0,10);
 }
 // Обобщение на етапа на серията: съвпадат ли всички, или е смесен. Остатъкът
 // (неразграничените) стои на етапа на самата серия.
@@ -6526,7 +6662,9 @@ function _pcHits(se){
 }
 function _pcImg(p){var ph=getLatestPhoto(p);return ph?'<img src="'+ph+'" alt="" loading="lazy">':K(28);}
 function _pcSize(p){return _sizeLabel(p.size)||(p.dimensions?p.dimensions+tx(' см'):'');}
-function _pcOpen(p,isSer){return (isSer?'openSeriesDet':'openPieceDet')+'(\''+p.id+'\')';}
+function _pcOpen(p,isSer){return 'pcTap(\''+(isSer?'s':'p')+'\',\''+p.id+'\')';} // v1.58.0: в режим „Избери“ — избира
+function _pcSelMark(k,id){if(!PC.sel)return '';return '<span class="ck-sel" aria-hidden="true">'+(PC.sel[k+':'+id]?'✓':'')+'</span>';}
+function _pcSelCls(k,id){return PC.sel&&PC.sel[k+':'+id]?' sel':'';}
 function _pcDate(d){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?m[3]+'.'+m[2]+'.'+m[1].slice(2):'';}
 function _pcMembersHtml(se,mode){
   var parts=_pcParts(se),code=se.code||'';
@@ -6534,17 +6672,18 @@ function _pcMembersHtml(se,mode){
   return parts.map(function(x){
     var m=x.m,st='<span class="stage-badge sb-'+x.stage+'">'+_pdE(stageLabel(x.stage))+'</span>';
     var nm=m?(m.name||'—'):tx('Неотделени'),sub=m?(pieceCode(m)+' · '+x.n+tx(' бр.')):((x.units&&x.units.length&&code?code+_unitsLabel(x.units)+' · ':'')+x.n+tx(' бр. заедно'));
-    var on=m?'openPieceDet(\''+m.id+'\')':'openSeriesDet(\''+se.id+'\')';
+    var on=m?'pcTap(\'p\',\''+m.id+'\')':'pcTap(\'s\',\''+se.id+'\')';
     var img=m?_pcImg(m):_pcImg(se);
-    if(mode==='list')return '<div class="pcr mem'+cls(x)+(m&&m.archivedAt?' arch':'')+'" role="button" tabindex="0" onclick="'+on+'"><span class="pim">'+img+'</span><div style="min-width:0"><div class="nm">'+_pdE(nm)+'</div><div class="mt">'+_pdE(sub)+'</div></div><div class="rt">'+st+'</div></div>';
-    return '<div class="pc-mc'+cls(x)+'" role="button" tabindex="0" onclick="'+on+'"><span class="pim">'+img+'</span><div style="min-width:0"><div class="t">'+_pdE(nm)+'</div><div class="s">'+_pdE(sub)+'</div>'+st+'</div></div>';
+    var _sk=m?'p':'s',_sid=m?m.id:se.id;
+    if(mode==='list')return '<div class="pcr mem'+cls(x)+(m&&m.archivedAt?' arch':'')+_pcSelCls(_sk,_sid)+'" role="button" tabindex="0" onclick="'+on+'">'+_pcSelMark(_sk,_sid)+'<span class="pim">'+img+'</span><div style="min-width:0"><div class="nm">'+_pdE(nm)+'</div><div class="mt">'+_pdE(sub)+'</div></div><div class="rt">'+st+'</div></div>';
+    return '<div class="pc-mc'+cls(x)+_pcSelCls(_sk,_sid)+'" role="button" tabindex="0" onclick="'+on+'">'+_pcSelMark(_sk,_sid)+'<span class="pim">'+img+'</span><div style="min-width:0"><div class="t">'+_pdE(nm)+'</div><div class="s">'+_pdE(sub)+'</div>'+st+'</div></div>';
   }).join('');
 }
 function _pcCard(x){
   var p=x.rec,ser=x.ser,code=ser?(p.code||''):pieceCode(p),sz=_pcSize(p);
   var mem=ser?_seriesMembers(p.id):[],open=!!PC.open[p.id],hits=ser?_pcHits(p):'';
   var _se=!ser&&p.seriesId?findSeries(p.seriesId):null;
-  var h='<div class="pc pcc'+(p.archivedAt?' arch':'')+(ser?' ser':'')+'">'
+  var h='<div class="pc pcc'+(p.archivedAt?' arch':'')+(ser?' ser':'')+_pcSelCls(ser?'s':'p',p.id)+'">'+_pcSelMark(ser?'s':'p',p.id)
     +'<div role="button" tabindex="0" onclick="'+_pcOpen(p,ser)+'">'
     +'<div class="im">'+_pcImg(p)+(ser?tx('<span class="bdg">серия · ')+_seriesTotal(p)+tx(' бр.</span>'):'')+'</div>'
     +'<div class="b"><div class="nm">'+_pdE(p.name||'')+'</div>'
@@ -6567,7 +6706,7 @@ function _pcRow(x){
   var mem=ser?_seriesMembers(p.id):[],open=!!PC.open[p.id],hits=ser?_pcHits(p):'';
   var _se=!ser&&p.seriesId?findSeries(p.seriesId):null;
   var tog=ser&&mem.length?'<button type="button" class="pc-tog" aria-expanded="'+open+'" onclick="event.stopPropagation();pcToggleSer(\''+p.id+'\')">'+(open?'▴':'▾ '+mem.length)+'</button>':'';
-  var h='<div class="pc pcr'+(p.archivedAt?' arch':'')+'" role="button" tabindex="0" onclick="'+_pcOpen(p,ser)+'">'
+  var h='<div class="pc pcr'+(p.archivedAt?' arch':'')+_pcSelCls(ser?'s':'p',p.id)+'" role="button" tabindex="0" onclick="'+_pcOpen(p,ser)+'">'+_pcSelMark(ser?'s':'p',p.id)
     +'<span class="pim">'+_pcImg(p)+'</span>'
     +'<div style="min-width:0"><div class="nm">'+_pdE(p.name||'')+(ser?tx(' <span style="font-size:12px;color:var(--tx3);font-weight:400">· серия ')+_seriesTotal(p)+tx(' бр.</span>'):'')+'</div>'
     +'<div class="mt">'+_pdE([code+(p.archivedAt?tx(' · в архива'):''),p.type,_se?tx('от серия ')+(_se.name||''):''].filter(Boolean).join(' · '))+'</div>'
@@ -7562,6 +7701,7 @@ function _grpSplit(g,parts){
     n.id=uid();n.units=S.slice().sort(function(a,b){return a-b;});n.qty=S.length;n.seriesNo=++max;
     n.name=(g.name||(se&&se.name)||'')+' '+_unitsLabel(n.units);
     n.splitFrom={piece:g.id,units:n.units.slice(),at:now};
+    n.seriesSplitAt=_splitAt(g)||now; // v1.58.1
     n.photos=Array.isArray(g.photos)?g.photos.slice():[];
     n.events=[];
     (g.events||[]).forEach(function(e){
@@ -10783,6 +10923,7 @@ function openMo(id){
   if(_DR[id])setTimeout(function(){if(document.getElementById(id).classList.contains('on'))_drOpened(id);},0); // v1.42.0: след предварителното попълване
 }
 function closeMo(id){
+  if(id==='mo-event'&&_evGroup&&typeof _evGroupReset==='function')_evGroupReset(); // v1.58.0
   // v1.10.0: leaving the recipe modal cancels any pending manual version branch
   if(id==='mo-recipe')_recVersionBaseId=null;
   document.getElementById(id).classList.remove('on');
