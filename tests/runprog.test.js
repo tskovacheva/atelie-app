@@ -28,7 +28,7 @@ const ok = (n, c, info) => { if (c) { passed++; console.log('  ok   ' + n); } el
         window.__rp = id => { const r = DB.firingRuns.find(x => x.id === id); show('fp'); switchFP('runs'); openRunDet(id);
           const b = document.getElementById('drn-prog'), t = document.getElementById('drn-tabs'), d = document.getElementById('det-run');
           const br = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
-          return { text: b.innerText, html: b.innerHTML, vis: !!b.offsetParent && br.height > 0, above: br.bottom <= tr.top + 1, tab: rnTabSel || _rnDefTab(r), br: [br.top, br.bottom, tr.top], verdict: _rnCompat(r).verdict, over: d.scrollWidth > d.clientWidth + 1 }; };
+          return { text: b.innerText, html: b.innerHTML, vis: !!b.offsetParent && br.height > 0, above: br.bottom <= tr.top + 1, tab: rnTabSel || _rnDefTab(r), br: [br.top, br.bottom, tr.top], verdict: (C => ({ code: C.verdict.code, text: _lcVt(C) }))(_rnCompat(r)), over: d.scrollWidth > d.clientWidth + 1 }; };
         const xi = DB.materials.find(x => x.id === 'mat-xi-mass'), tf = DB.materials.find(x => x.id === 'mat-toffee');
         xi.fireBisqueTemp = '950-1000'; tf.fireBisqueTemp = '1100-1150';
         DB.series.push({ id: 'sx', name: 'Купички Xi', code: 'GL-2026-901', count: 6, nextUnitNo: 7, retiredUnits: [], stage: 'bone-dry', clay: 'mat-xi-mass', events: [], createdAt: '2026-10-01T00:00:00Z' });
@@ -123,7 +123,7 @@ const ok = (n, c, info) => { if (c) { passed++; console.log('  ok   ' + n); } el
         document.querySelector('#drn-prog .rp-c').click(); const pt = document.getElementById('rpc-t').textContent, pb = document.getElementById('rpc-body').innerText; closeMo('mo-rcompat');
         const xr = c => c.rows.find(x => /Xi/.test(x.name));
         delete DB.materials.find(x => x.id === 'mat-xi-mass').fireMeta;
-        return { t: b.text, pv: plan.verdict.text, rv: ran.verdict.text, pp: plan.peak, rp: ran.peak, src: ran.peakSrc, xp: xr(plan).req.map(q => q.res).join(), xn: xr(ran).req.map(q => q.res).join(), mt, mb, pt, pb }; });
+        return { t: b.text, pv: _lcVt(plan), rv: _lcVt(ran), pp: plan.peak, rp: ran.peak, src: ran.peakSrc, xp: xr(plan).req.map(q => q.res).join(), xn: xr(ran).req.map(q => q.res).join(), mt, mb, pt, pb }; });
       ok(`${N} v1.46.3 another profile with the same peak (980), other rates/holds: „Проверка по планирания профил“ is shown anyway`, s.pp === 980 && s.rp === 980 && /Проверка по планирания профил „Бисквит с охлаждане“ — не по стартираната програма/.test(s.t), s.t);
       ok(`${N} v1.46.3 … plus a separate check by the confirmed program (same _rnCompat, its snapshot): the documented rate limit differs (120 vs 60 °C/h)`, s.src === 'ran' && s.xp === 'conflict' && s.xn === 'ok' && s.t.indexOf('По стартираната програма: ' + s.rv) >= 0 && s.t.indexOf(s.pv) >= 0, s);
       ok(`${N} v1.46.3 … each detail is labelled for what it checks (started program vs planned profile)`, /по стартираната програма/i.test(s.mt) && /по стартираната програма „Бисквит 980 бавен“ \(потвърдена\)/.test(s.mb) && /Планирането остава по планирания профил/.test(s.mb) && /програмата задържа 40 min/.test(s.mb) && s.pt === 'Съвместимост на зареждането' && /по профил „Бисквит с охлаждане“ \(зададен\)/.test(s.pb), s);
@@ -155,7 +155,7 @@ const ok = (n, c, info) => { if (c) { passed++; console.log('  ok   ' + n); } el
         await a.page.setViewportSize(vp);
         const s = await a.eval(() => { document.getElementById('splash')?.remove(); const b0 = JSON.stringify(DB); show('fp');
           const out = DB.firingRuns.map(r => { openRunDet(r.id); const b = document.getElementById('drn-prog'), d = document.getElementById('det-run');
-            const okk0 = 1, okk = !!b.offsetParent && b.getBoundingClientRect().bottom <= document.getElementById('drn-tabs').getBoundingClientRect().top + 1 && b.innerText.indexOf(_rnCompat(r).verdict.text) >= 0 && !(d.scrollWidth > d.clientWidth + 1);
+            const okk0 = 1, okk = !!b.offsetParent && b.getBoundingClientRect().bottom <= document.getElementById('drn-tabs').getBoundingClientRect().top + 1 && b.innerText.indexOf(_lcVt(_rnCompat(r))) >= 0 && !(d.scrollWidth > d.clientWidth + 1);
             return { okk, name: r.name, st: _runState(r), t: b.innerText, tab: rnTabSel || _rnDefTab(r) }; });
           return { out, same: b0 === JSON.stringify(DB) }; });
         ok(`  ${f} ${vp.n}: ${s.out.length} firings — block above the tabs, verdict = _rnCompat(), no horizontal scroll; nothing written`, s.out.every(x => x.okk) && s.same, s.out.filter(x => !x.okk).map(x => x.name));
