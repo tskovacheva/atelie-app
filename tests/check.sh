@@ -47,6 +47,7 @@ echo "== 4я5. deco — декорацията като източник; сер
 echo "== 4я6. step — декорация + етап, партида в стъпката (v1.57.0)"; node tests/step.test.js
 echo "== 4я7. group — групово действие в „Изделия“ (v1.58.0)"; node tests/group.test.js
 echo "== 4я8. split — отделено парче и общите стъпки (v1.58.1)"; node tests/split.test.js
+echo "== 4я9. glz — глазура → изделия и тестове, по глини и версии; филтър (v1.59.0)"; node tests/glz.test.js
 echo "== 5. edits — всяка редакция пази записа"; node tests/edits.test.js
 echo "== 6. migrate — схема, миграции, връщане към предишната версия"; node tests/migrate.test.js
 echo "== 6б. edits-real — празна редакция на всеки запис от частните архиви"; node tests/edits-real.test.js

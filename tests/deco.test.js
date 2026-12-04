@@ -40,9 +40,9 @@ const ok = (n, c, info) => { if (c) { passed++; console.log('  ok   ' + n); } el
 
     // рецептата вижда изделията от стъпките
     const rec = await a.eval(() => { show('recipes'); openRecipeDet('dr1'); return { n: document.getElementById('drec-pieces-n').textContent, t: document.getElementById('drec-pieces-val').innerText }; });
-    ok('recipe: pieces from decoration steps + planned + series', rec.n === '3' && /DT Чаша/.test(rec.t) && /глазирано 2026-12-01/.test(rec.t) && /DT Планирана[\s\S]*планирана/.test(rec.t) && /DT Чинии/.test(rec.t), rec);
+    ok('recipe: pieces from decoration steps + planned + split piece of a fully split series (v1.59.0)', rec.n === '3' && /DT Чаша/.test(rec.t) && /нанесена 2026-12-01/.test(rec.t) && /DT Планирана[\s\S]*планирана/.test(rec.t) && /DT Чиния \/1/.test(rec.t) && !/DT Чинии/.test(rec.t), rec);
     const mat = await a.eval(() => { show('materials'); openMatDet('dm1'); return document.getElementById('dmat-pieces-val').innerText; });
-    ok('material: piece from a decoration step', /DT Купичка/.test(mat) && /Глазура 2026-12-01/.test(mat), mat);
+    ok('material: piece from a decoration step', /DT Купичка/.test(mat) && /нанесена 2026-12-01/.test(mat), mat);
 
     // изделието показва нанесеното
     const pd = await a.eval(() => { show('pieces'); openPieceDet('dp1'); return document.getElementById('det-piece').textContent; });

@@ -1004,6 +1004,12 @@ body.pc-selecting #sc-pieces .pcg,body.pc-selecting #sc-pieces .pcls{padding-bot
 .pd-deco{padding:6px 0;border-bottom:1px solid var(--bdr);}
 .pd-deco:last-child{border-bottom:none;}
 .pd-deco-t{font-size:14px;line-height:1.45;}
+.glz-g{font-size:12px;color:var(--tx2);margin:12px 0 2px;letter-spacing:.02em;}
+.glz-g:first-child{margin-top:2px;}
+.glz-v{font-size:11.5px;padding:2px 8px;border-radius:10px;background:var(--primary-soft);color:var(--ok);white-space:nowrap;margin-left:6px;align-self:center;}
+.glz-r.pl{opacity:.55;}
+.glz-mode{margin:0 0 8px;}
+.glz-pl-h{font-size:12px;color:var(--tx3);margin-top:8px;}
 .pd-deco-b{font-size:12px;color:var(--tx3);}
 .pd-deco-s{font-size:12px;color:var(--tx3);margin-top:2px;}
 .pd-li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bdr);cursor:pointer;}
@@ -1737,11 +1743,11 @@ body.pc-selecting #sc-pieces .pcg,body.pc-selecting #sc-pieces .pcls{padding-bot
     </div>
     <div class="rd-secs" id="drec-secs">
       <div class="rd-sec" data-sec="bat"><button type="button" class="rd-sh" onclick="rdSec('bat')"><b data-tx>Партиди</b><span id="drec-bat-n"></span><i>▾</i></button><div class="rd-bd"><div id="drec-bat"></div><button type="button" class="rd-add" onclick="openRecWork()" data-tx>+ Партида (през „Приготви“)</button></div></div>
+      <div class="rd-sec" data-sec="pcs"><button type="button" class="rd-sh" onclick="rdSec('pcs')"><b data-tx>Изделия и тестове с тази глазура</b><span id="drec-pieces-n"></span><i>▾</i></button><div class="rd-bd" id="drec-pieces-row"><div id="drec-glz-mode"></div><div id="drec-pieces-val"></div><button type="button" class="rd-add" onclick="newPieceFromRecipe()" data-t="ui.novo-izdelie">+ Ново изделие</button></div></div>
       <div class="rd-sec" data-sec="tests"><button type="button" class="rd-sh" onclick="rdSec('tests')"><b data-tx>Тестове</b><span id="drec-tests-n"></span><i>▾</i></button><div class="rd-bd"><div id="drec-tests"></div><button type="button" class="rd-add" onclick="newTestFromRecipe()" data-t="ui.nov-test">+ Нов тест</button></div></div>
       <div class="rd-sec" data-sec="notes"><button type="button" class="rd-sh" onclick="rdSec('notes')"><b data-tx>Бележки</b><span id="drec-notes-n"></span><i>▾</i></button><div class="rd-bd"><div id="drec-notes" class="rd-notes"></div><div id="drec-updated" class="rd-upd"></div></div></div>
       <div id="drec-src"></div>
       <div class="rd-sec" data-sec="ver"><button type="button" class="rd-sh" onclick="rdSec('ver')"><b data-tx>Версии</b><span id="drec-ver-n"></span><i>▾</i></button><div class="rd-bd" id="drec-ver-row"><div id="drec-ver-val"></div><button type="button" class="rd-add" onclick="newRecipeVersion()" data-tx>+ Нова версия</button></div></div>
-      <div class="rd-sec" data-sec="pcs"><button type="button" class="rd-sh" onclick="rdSec('pcs')"><b data-tx>Изделия с тази глазура</b><span id="drec-pieces-n"></span><i>▾</i></button><div class="rd-bd" id="drec-pieces-row"><div id="drec-pieces-val"></div><button type="button" class="rd-add" onclick="newPieceFromRecipe()" data-t="ui.novo-izdelie">+ Ново изделие</button></div></div>
     </div>
     <div class="btn-row wrap2" style="margin-top:18px;">
       <button class="btn bg" onclick="editRecipe()" data-t="ui.redaktiray">Редактирай</button>
@@ -3219,7 +3225,7 @@ body.pc-selecting #sc-pieces .pcg,body.pc-selecting #sc-pieces .pcls{padding-bot
 <script type="module" src="./app.js"></script>
 <script>
 // ══ DATA ══
-const APP_VERSION = 'v1.58.2';
+const APP_VERSION = 'v1.59.0';
 
 // ── Stage constants ──────────────────────────────────────────
 // ══ РЕЧНИК (v1.26.0, Е6) ═══════════════════════════════════════════════════
@@ -3792,6 +3798,7 @@ Object.assign(EN_TX,{"Партида": "Batch", "Отбележи и етап": 
 Object.assign(EN_TX,{"Избери": "Select", "Стъпка за избраните": "Step for the selected", "Откажи": "Cancel", "{n} избран": "{n} selected", "{n} избрани": "{n} selected", "Докосни изделия и серии, за да ги избереш": "Tap pieces and series to select them", "Няма избрани": "Nothing selected", "Нова стъпка за {n} записа": "New step for {n} records", "Добавено за {n} записа": "Added for {n} records"}); // v1.58.0
 Object.assign(EN_TX,{"Стъпката стига до неотделените {n} бр. Отделените парчета ({m}) не я получават — за тях я добави в самите тях или ги избери с „Избери“.": "The step reaches the {n} unsplit pieces. Split pieces ({m}) do not get it — add it to them directly or select them with “Select”.", "Всички бройки са отделени — тази стъпка няма да стигне до никое парче. Добави я в самите парчета или ги избери с „Избери“ в „Изделия“.": "All pieces are split — this step will not reach any of them. Add it to the pieces themselves or select them with “Select” in “Pieces”."}); // v1.58.1
 Object.assign(EN_TX,{'Потенциален конфликт: ':'Potential conflict: ',' и още ':' +'}); // v1.58.2
+Object.assign(EN_TX,{"Изделия и тестове с тази глазура": "Pieces and tests with this glaze", "Без глина": "No clay", "серия · {n} бр.": "series · {n} pcs", "отделено · от серията": "split · from the series", "отделено": "split", "тест": "test", "с {n}": "with {n}", "Цялата линия ({n} версии)": "Whole line ({n} versions)", "Само {v}": "Only {v}", "{n} версии": "{n} versions", "<div class=\"glz-pl-h\">Сиво: планирана, още не е нанесена.</div>": "<div class=\"glz-pl-h\">Grey: planned, not applied yet.</div>", "<h3>Глазура</h3><div class=\"fchips\">": "<h3>Glaze</h3><div class=\"fchips\">", "изтрит материал": "deleted material", "нанесена {d}": "applied {d}"}); // v1.59.0
 function tx(s){if(LANG==='bg'||s==null)return s;var v=EN_TX[s];return v!=null?v:s;}
 // Вградени стойности, пазени в записа като български текст (техника от списъка,
 // стандартните категории). Записът не се пипа — превежда се само показаното.
@@ -6580,18 +6587,18 @@ function clayName(v){
 // филтрите живеят в PC (и в localStorage), затова остават при връщане от детайла
 // и при следващо отваряне. Търсенето остава в полето си. Данните не се пипат.
 var PC_KEY='glina.catalog';
-var PC={view:'gal',stages:[],cats:[],clays:[],techs:[],kind:'all',arch:'active',open:{},limit:60};
+var PC={view:'gal',stages:[],cats:[],clays:[],techs:[],glazes:[],kind:'all',arch:'active',open:{},limit:60};
 (function(){
   try{
     var v=JSON.parse(localStorage.getItem(PC_KEY)||'null');if(!v)return;
     ['view','kind','arch'].forEach(function(k){if(typeof v[k]==='string')PC[k]=v[k];});
-    ['stages','cats','clays','techs'].forEach(function(k){if(Array.isArray(v[k]))PC[k]=v[k];});
+    ['stages','cats','clays','techs','glazes'].forEach(function(k){if(Array.isArray(v[k]))PC[k]=v[k];});
     if(v.f&&typeof v.f==='object')activeFilters.pc=v.f;
     if(v.sort)activeSort.pc=v.sort;
   }catch(e){}
 })();
 function _pcSave(){
-  try{localStorage.setItem(PC_KEY,JSON.stringify({view:PC.view,stages:PC.stages,cats:PC.cats,clays:PC.clays,techs:PC.techs,kind:PC.kind,arch:PC.arch,f:activeFilters.pc,sort:activeSort.pc}));}catch(e){}
+  try{localStorage.setItem(PC_KEY,JSON.stringify({view:PC.view,stages:PC.stages,cats:PC.cats,clays:PC.clays,techs:PC.techs,glazes:PC.glazes,kind:PC.kind,arch:PC.arch,f:activeFilters.pc,sort:activeSort.pc}));}catch(e){}
 }
 function _pcQty(p){var q=parseInt(p.qty,10);return isNaN(q)||q<1?1:q;}
 // Отделено парче стои под серията си, ако и двете са от един и същ вид (активни
@@ -6633,7 +6640,10 @@ function _pcMatch(x,q,skip){
   if(skip!=='cats'&&PC.cats.length&&!_pcCats(p).some(function(c){return PC.cats.indexOf(c)>=0;}))return false;
   if(skip!=='clays'&&PC.clays.length&&PC.clays.indexOf(clayName(p.clay))<0)return false;
   if(skip!=='techs'&&PC.techs.length&&PC.techs.indexOf(p.technique||'')<0)return false;
-  var hasGlaze=!!(p.recipe||p.material);
+  // v1.59.0: глазурата — от стъпките „Декорация“ и планираната (серия — и с отделените ѝ)
+  var _gk=(PC.glazes.length||f.hasglz||f.noglz)?_glzKeysOf(p,x.ser):null;
+  if(skip!=='glazes'&&PC.glazes.length&&!_gk.some(function(k){return PC.glazes.indexOf(k)>=0;}))return false;
+  var hasGlaze=_gk?_gk.length>0:!!(p.recipe||p.material);
   if(f.hasglz&&!hasGlaze)return false;
   if(f.noglz&&hasGlaze)return false;
   var hasPh=Array.isArray(p.photos)&&p.photos.length>0;
@@ -6734,9 +6744,11 @@ function _pcSideHtml(all,q){
   var uniq=function(get){var s={};all.forEach(function(x){if(_pcArchOk(x.rec))get(x).forEach(function(v){if(v)s[v]=1;});});return Object.keys(s).sort(function(a,b){return a.localeCompare(b,'bg');});};
   var stOf=function(x){return x.ser?_pcParts(x.rec).map(function(y){return y.stage;}).filter(function(v,i,a){return a.indexOf(v)===i;}):[normalizeStageValue(x.rec.stage||'wet')];};
   var catOf=function(x){return _pcCats(x.rec);},clayOf=function(x){return [clayName(x.rec.clay)];},techOf=function(x){return [x.rec.technique||''];};
-  var sc=cnt('stages',stOf),cc=cnt('cats',catOf),lc=cnt('clays',clayOf),tc=cnt('techs',techOf);
+  var glzOf=function(x){return _glzKeysOf(x.rec,x.ser);};
+  var sc=cnt('stages',stOf),cc=cnt('cats',catOf),lc=cnt('clays',clayOf),tc=cnt('techs',techOf),gc=cnt('glazes',glzOf);
   var withSel=function(list,sel){sel.forEach(function(v){if(list.indexOf(v)<0)list.push(v);});return list;};
   var cats=withSel(uniq(catOf),PC.cats),clays=withSel(uniq(clayOf),PC.clays),techs=withSel(uniq(techOf),PC.techs);
+  var glazes=withSel(uniq(glzOf),PC.glazes).sort(function(a,b){return _glzKeyLabel(a).localeCompare(_glzKeyLabel(b),'bg');});
   var f=activeFilters.pc||{};
   var fc=function(k,l){return '<button type="button" class="fchip'+(f[k]?' on':'')+'" id="fc-pc-'+k+'" onclick="togglePcChip(\''+k+'\')">'+l+'</button>';};
   return tx('<div class="pc-side-top"><h2>Филтри</h2><button type="button" class="btn bg pc-side-x" style="width:auto;padding:8px 14px" onclick="closeDet(\'pc-side\')">Готово</button></div>')
@@ -6744,6 +6756,7 @@ function _pcSideHtml(all,q){
     +tx('<h3>Етап</h3><div class="fchips">')+STAGES.concat(OUTCOMES).map(function(s){return _pcChip('stages',s.v,s.l,sc[s.v]);}).join('')+'</div>'
     +(cats.length?tx('<h3>Категория</h3><div class="fchips">')+cats.map(function(v){return _pcChip('cats',v,tv(v),cc[v]);}).join('')+'</div>':'')
     +(clays.length?tx('<h3>Глина</h3><div class="fchips">')+clays.map(function(v){return _pcChip('clays',v,v,lc[v]);}).join('')+'</div>':'')
+    +(glazes.length?tx('<h3>Глазура</h3><div class="fchips">')+glazes.map(function(v){return _pcChip('glazes',v,_glzKeyLabel(v),gc[v]);}).join('')+'</div>':'')
     +(techs.length?tx('<h3>Техника</h3><div class="fchips">')+techs.map(function(v){return _pcChip('techs',v,tv(v),tc[v]);}).join('')+'</div>':'')
     +tx('<h3>Глазура и снимка</h3><div class="fchips">')+fc('hasglz',tx('С глазура'))+fc('noglz',tx('Без глазура'))+fc('hasph',tx('Със снимка'))+fc('noph',tx('Без снимка'))+'</div>'
     +tx('<h3>Архив</h3>')+_pcRadio('arch',[['active',tx('Активни')],['arch',tx('Само архив'),'fc-pc-arch'],['all',tx('Всички')]])
@@ -6754,6 +6767,7 @@ function _pcActive(){
   if(PC.kind!=='all')a.push(['kind','',PC.kind==='piece'?tx('Единични'):tx('Серии')]);
   PC.stages.forEach(function(v){a.push(['stages',v,stageLabel(v)]);});
   ['cats','clays','techs'].forEach(function(k){PC[k].forEach(function(v){a.push([k,v,v]);});});
+  PC.glazes.forEach(function(v){a.push(['glazes',v,_glzKeyLabel(v)]);});
   [['hasglz',tx('С глазура')],['noglz',tx('Без глазура')],['hasph',tx('Със снимка')],['noph',tx('Без снимка')]].forEach(function(x){if(f[x[0]])a.push(['f',x[0],x[1]]);});
   if(PC.arch!=='active')a.push(['arch','',PC.arch==='arch'?tx('Само архив'):tx('С архива')]);
   return a;
@@ -6811,7 +6825,7 @@ function setPcSort(key){activeSort.pc=key;_pcSave();renderPieces();}
 function setPieceStageFilter(v){if(v)pcTog('stages',normalizeStageValue(v));}
 function resetPcFilters(){
   activeFilters.pc={};
-  PC.stages=[];PC.cats=[];PC.clays=[];PC.techs=[];PC.kind='all';PC.arch='active';PC.limit=60;
+  PC.stages=[];PC.cats=[];PC.clays=[];PC.techs=[];PC.glazes=[];PC.kind='all';PC.arch='active';PC.limit=60;
   var si=document.getElementById('pc-search');if(si)si.value='';
   _pcSave();renderPieces();
 }
@@ -7420,6 +7434,98 @@ function _decoRowHtml(e){
   return '<div class="pd-deco"><div class="pd-deco-t">'+_pdE(eventLabel(e))+(mats.length?': '+mats.join(', '):'')+'</div>'
     +'<div class="pd-deco-s">'+_pdE([e.date||'',how,e._fromSeries?tx('от серията'):''].filter(Boolean).join(' · '))+(e.note?'<br>'+_pdE(e.note):'')+'</div></div>';
 }
+// ══ v1.59.0: ГЛАЗУРА → ИЗДЕЛИЯ И ТЕСТОВЕ ══
+// Къде е нанесена глазура: изчислява се от стъпките „Декорация“ (собствени,
+// а при отделено парче — и наследените от серията), „Планирана глазура“ и
+// връзката на теста. Нищо не се записва. set: {'rec:id':1,'mat:id':1}.
+function _glzSet(refs){var o={};(refs||[]).forEach(function(r){if(r)o[r]=1;});return o;}
+function _glzHitEv(o,set,withShared){
+  return _decoEvents(o,withShared).filter(function(e){return ((e.data&&e.data.materialIds)||[]).some(function(r){return set[r];});})
+    .sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));});
+}
+function _glzPlanned(o,set){return !!((o.recipe&&set['rec:'+o.recipe])||(o.material&&set['mat:'+o.material]));}
+function _glzUses(set){
+  var out=[];
+  (DB.series||[]).forEach(function(se){
+    if(!se)return;var ev=_glzHitEv(se,set,false),pl=!ev.length&&_glzPlanned(se,set);
+    if(!ev.length&&!pl)return;
+    // серия, чиито бройки са всички отделени, е само в отделените си парчета
+    if(_seriesSplitCount(se.id)>0&&_seriesRemaining(se)===0)return;
+    out.push({kind:'series',o:se,ev:ev,planned:pl,clay:se.clay||''});
+  });
+  DB.pieces.forEach(function(p){
+    if(!p)return;var ev=_glzHitEv(p,set,!!p.seriesId),pl=!ev.length&&_glzPlanned(p,set);
+    if(!ev.length&&!pl)return;
+    out.push({kind:p.seriesId?'member':'piece',o:p,ev:ev,planned:pl,clay:p.clay||'',inh:ev.length>0&&ev.every(function(e){return e._fromSeries;})});
+  });
+  DB.tests.forEach(function(t){
+    if(!t)return;var ref=t.recipeId?'rec:'+t.recipeId:(t.materialId?'mat:'+t.materialId:'');
+    if(ref&&set[ref])out.push({kind:'test',o:t,ev:[],planned:false,clay:t.clay||'',ref:ref});
+  });
+  return out;
+}
+// Има ли записът (изделие/серия) някоя от глазурите — за филтъра в „Изделия“.
+function _glzKeysOf(o,withMembers){
+  var keys={},add=function(ref){var k=_glzKey(ref);if(k)keys[k]=1;};
+  var one=function(x){_decoEvents(x,!!x.seriesId).forEach(function(e){((e.data&&e.data.materialIds)||[]).forEach(add);});if(x.recipe)add('rec:'+x.recipe);if(x.material)add('mat:'+x.material);};
+  one(o);if(withMembers)_seriesMembers(o.id).forEach(one);
+  return Object.keys(keys);
+}
+// Ключ за филтъра: рецептите от една линия са един ключ; купената глазура — материалът.
+function _glzKey(ref){
+  if(!ref)return '';var k=ref.slice(0,4),id=ref.slice(4);
+  if(k==='rec:'){var r=DB.recipes.find(function(x){return x&&x.id===id;});return r?'lin:'+_recLineage(r):'';}
+  if(k==='mat:'){var m=DB.materials.find(function(x){return x&&x.id===id;});return m&&_glzIsGlazeMat(m)?'mat:'+id:'';}
+  return '';
+}
+// Само материали, които са глазура/боя — окисите в стъпката не са „глазура“.
+function _glzIsGlazeMat(m){return !!m&&['glaze','underglaze','engobe'].indexOf(m.cat)>=0;}
+function _glzKeyLabel(k){
+  if(!k)return '';var id=k.slice(4);
+  if(k.slice(0,4)==='lin:'){var v=_recVersionsOf(id);return v.length?(v[0].name||'—')+(v.length>1?' ('+txf(tx('{n} версии'),{n:v.length})+')':''):tx('Изтрита рецепта');}
+  var m=DB.materials.find(function(x){return x&&x.id===id;});return m?m.name:tx('Изтрита глазура');
+}
+function _glzRefName(ref,set){
+  var k=ref.slice(0,4),id=ref.slice(4);
+  if(k==='rec:'){var r=DB.recipes.find(function(x){return x.id===id;});if(!r)return tx('изтрита рецепта');
+    // друга версия от същата линия — само „v4“
+    if(set&&_recHasVersions(r)&&_recVersionsOf(_recLineage(r)).some(function(x){return set['rec:'+x.id];}))return _recVersionLabel(r);
+    return _recDisplayName(r);}
+  var m=DB.materials.find(function(x){return x.id===id;});return m?m.name:tx('изтрит материал');
+}
+// Списъкът, по глини. focus — ref-овете на тази глазура (версиите ѝ);
+// verOf(ref) — етикет на версията или ''.
+function _glzListHtml(list,set,verOf){
+  if(!list.length)return '';
+  var groups={},order=[];
+  list.forEach(function(x){var k=clayName(x.clay)||'';if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(x);});
+  order.sort(function(a,b){return (groups[b].length-groups[a].length)||(!a-!b)||a.localeCompare(b,'bg');});
+  var dt=function(x){return x.planned?'':(x.ev[0]?x.ev[0].date:(x.o.date||''))||'';};
+  return order.map(function(k){
+    var g=groups[k].sort(function(a,b){return (a.planned-b.planned)||String(dt(b)).localeCompare(String(dt(a)));});
+    return '<div class="glz-g">'+_pdE(k||tx('Без глина'))+' · '+g.length+'</div>'+g.map(function(x){
+      var o=x.o,refs={},other={},bat=[];
+      x.ev.forEach(function(e){var d=e.data||{};(d.materialIds||[]).forEach(function(r){if(set[r])refs[r]=1;else other[r]=1;});
+        Object.keys(d.batches||{}).forEach(function(rid){if(!set['rec:'+rid])return;var r=DB.recipes.find(function(y){return y.id===rid;}),b=r&&(r.batches||[]).find(function(y){return y.id===d.batches[rid];});if(b)bat.push(txf(tx('партида {d}'),{d:b.date||'—'}));});});
+      if(x.kind==='test')refs[x.ref]=1;
+      if(x.planned){if(o.recipe&&set['rec:'+o.recipe])refs['rec:'+o.recipe]=1;if(o.material&&set['mat:'+o.material])refs['mat:'+o.material]=1;}
+      var ver=Object.keys(refs).map(verOf).filter(Boolean);
+      ver.sort();
+      var kind=x.kind==='series'?txf(tx('серия · {n} бр.'),{n:_seriesRemaining(o)}):x.kind==='member'?(x.inh?tx('отделено · от серията'):tx('отделено')):x.kind==='test'?tx('тест'):'';
+      var ph=x.kind==='test'?(o.photos&&o.photos[0]):getLatestPhoto(o);
+      var name=x.kind==='test'?_tTitle(o):(o.name||'—');
+      var sub=[kind,x.kind==='test'?[o.temp?o.temp+'°C':'',o.rat?'★'.repeat(_tRatN(o)):''].filter(Boolean).join(' · '):stageLabel(o.stage||'wet'),
+        x.planned?tx('планирана'):(x.ev[0]?txf(tx('нанесена {d}'),{d:x.ev[0].date||'—'}):(o.date||'')),
+        bat.join(', '),(Object.keys(other).length?txf(tx('с {n}'),{n:Object.keys(other).map(function(r){return _glzRefName(r,set);}).join(' + ')}):'')].filter(Boolean).join(' · ');
+      var fn=x.kind==='test'?'openTestDet':x.kind==='series'?'openSeriesDet':'openPieceDet';
+      return '<div class="li rd-li glz-r'+(x.planned?' pl':'')+'" onclick="'+fn+'(\''+o.id+'\')"><div class="li-ic">'+(ph?'<img src="'+ph+'" style="width:100%;height:100%;object-fit:cover" alt="">':K(20))+'</div>'
+        +'<div class="li-body"><div class="li-t" style="font-size:14px">'+_pdE(name)+'</div><div class="li-s">'+_pdE(sub)+'</div></div>'
+        +(ver.length?'<span class="glz-v">'+_pdE(ver.join(' + '))+'</span>':'')+'<div class="li-r">›</div></div>';
+    }).join('');
+  }).join('');
+}
+var RD_GLZ_ALL=true; // цялата линия / само тази версия (само за сесията)
+function rdGlzMode(all){RD_GLZ_ALL=!!all;if(curRec)openRecipeDet(curRec);}
 function _pdMaterials(o,kind){
   // v1.40.4: глината/масата е връзка, когато е материал.
   var _cm=_clayMat(o.clay); // v1.42.0: и старите записи по име
@@ -8252,7 +8358,7 @@ function rcUnset(k,v){
 function resetRecFilters(){activeFilters.rec={};showFavOnly=false;RC.types=[];RC.cones=[];RC.tests='';RC.ing=[];var si=document.getElementById('rec-search');if(si)si.value='';_rcSave();renderRecipes();}
 function toggleRecFilters(){_fltOpen('rc-side',!RC.side);}
 // ── детайл ──
-var RD_OPEN={bat:true,tests:true,notes:true,ver:false,pcs:false};
+var RD_OPEN={bat:true,tests:true,notes:true,ver:false,pcs:true}; // v1.59.0: изделията с глазурата — отворени;
 function rdSec(k){RD_OPEN[k]=!RD_OPEN[k];_rdSecsDraw();}
 function _rdSecsDraw(){document.querySelectorAll('#drec-secs .rd-sec').forEach(function(x){var on=!!RD_OPEN[x.getAttribute('data-sec')];x.classList.toggle('open',on);var b=x.querySelector('.rd-sh');if(b)b.setAttribute('aria-expanded',on);});}
 function _recHave(i){return !!(i&&i.matId&&i.matId!=='__c'&&DB.materials.some(function(m){return m.id===i.matId;}));}
@@ -8326,26 +8432,25 @@ function openRecipeDet(id){
   if(prev!==id&&!document.getElementById('det-recipe').classList.contains('on'))document.getElementById('drec-batch').value='';
   calcG();
   // Тестове
-  var tests=_testsForRecipe(id).slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));});
+  // v1.59.0: по подразбиране — цялата линия (всички версии), с версия до всеки
+  var _lin=_recHasVersions(r)&&RD_GLZ_ALL?_recVersionsOf(_recLineage(r)):[r];
+  var _gset=_glzSet(_lin.map(function(x){return 'rec:'+x.id;}));
+  var _verOf=function(ref){if(!_recHasVersions(r))return '';var x=DB.recipes.find(function(y){return 'rec:'+y.id===ref;});return x?_recVersionLabel(x):'';};
+  var tests=DB.tests.filter(function(t){return t&&_gset['rec:'+t.recipeId];}).sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));});
   document.getElementById('drec-tests-n').textContent=tests.length?tests.length+(tests.length===1?tx(' тест'):tx(' теста')):tx('няма');
   document.getElementById('drec-tests').innerHTML=tests.length?tests.map(function(t){
     return '<div class="li rd-li" onclick="openTestDet(\''+t.id+'\')"><div class="li-ic">'+(t.photos&&t.photos[0]?'<img src="'+t.photos[0]+'" style="width:100%;height:100%;object-fit:cover;" alt="">':K(22))+'</div>'
-      +'<div class="li-body"><div class="li-t">'+_pdE(t.date||'—')+(t.rat?' · '+_pdE(t.rat):'')+'</div><div class="li-s">'+_pdE([t.surf||t.surface,t.flow?tx('течене: ')+String(t.flow).toLowerCase():'',t.def&&t.def!=='Няма'?t.def:'',t.temp?t.temp+'°C':''].filter(Boolean).join(' · '))+'</div></div><div class="li-r">›</div></div>';
-  }).join(''):tx('<div class="rd-empty">Няма свързани тестове.')+(_recHasVersions(r)?tx(' Тестовете на другите версии са при тях — виж „Версии“.'):'')+'</div>';
+      +'<div class="li-body"><div class="li-t">'+_pdE(t.date||'—')+(t.rat?' · '+_pdE(t.rat):'')+(t.recipeId!==id&&_verOf('rec:'+t.recipeId)?' <span class="glz-v">'+_verOf('rec:'+t.recipeId)+'</span>':'')+'</div><div class="li-s">'+_pdE([t.surf||t.surface,t.flow?tx('течене: ')+String(t.flow).toLowerCase():'',t.def&&t.def!=='Няма'?t.def:'',t.temp?t.temp+'°C':''].filter(Boolean).join(' · '))+'</div></div><div class="li-r">›</div></div>';
+  }).join(''):tx('<div class="rd-empty">Няма свързани тестове.')+(_recHasVersions(r)&&!RD_GLZ_ALL?tx(' Тестовете на другите версии са при тях — виж „Версии“.'):'')+'</div>';
   // Бележки
   document.getElementById('drec-notes').textContent=r.notes||'—';
   document.getElementById('drec-notes-n').textContent=r.notes?tx('има'):'—';
   document.getElementById('drec-updated').textContent=r.updatedAt?tx('Последно редактирано: ')+new Date(r.updatedAt).toLocaleDateString('bg-BG'):'';
-  // Изделия (серията също носи рецепта)
-  // v1.56.0: и от стъпките „Декорация“ (собствените на изделието/серията)
-  var _rref='rec:'+id;
-  var rel=DB.pieces.concat(DB.series||[]).filter(function(p){return p&&(p.recipe===id||!!_decoUse(p,_rref));});
-  document.getElementById('drec-pieces-n').textContent=rel.length?String(rel.length):tx('няма');
-  document.getElementById('drec-pieces-val').innerHTML=rel.length?rel.map(function(p){
-    var ser=!!findSeries(p.id)&&!p.seriesId,ph=getLatestPhoto(p);
-    return '<div class="li rd-li" onclick="'+(ser?'openSeriesDet':'openPieceDet')+'(\''+p.id+'\')"><div class="li-ic">'+(ph?'<img src="'+ph+'" style="width:100%;height:100%;object-fit:cover" alt="">':K(20))+'</div>'
-      +'<div class="li-body"><div class="li-t" style="font-size:14px">'+_pdE(p.name||'—')+'</div><div class="li-s">'+_pdE([ser?(p.code||''):pieceCode(p),(function(){var u=_decoUse(p,_rref);return u?txf(tx('глазирано {d}'),{d:u.date||'—'}):tx('планирана');})(),stageLabel(p.stage||'wet')].filter(Boolean).join(' · '))+'</div></div><div class="li-r">›</div></div>';
-  }).join(''):tx('<div class="rd-empty">Още не е използвана в изделие.</div>');
+  // Изделия и тестове с тази глазура — v1.59.0: изчислено, по глини
+  var _uses=_glzUses(_gset);
+  document.getElementById('drec-glz-mode').innerHTML=_recHasVersions(r)?'<div class="fchips glz-mode"><button type="button" class="fchip'+(RD_GLZ_ALL?' on':'')+'" onclick="rdGlzMode(1)">'+_pdE(txf(tx('Цялата линия ({n} версии)'),{n:_recVersionsOf(_recLineage(r)).length}))+'</button><button type="button" class="fchip'+(RD_GLZ_ALL?'':' on')+'" onclick="rdGlzMode(0)">'+_pdE(txf(tx('Само {v}'),{v:_recVersionLabel(r)}))+'</button></div>':'';
+  document.getElementById('drec-pieces-n').textContent=_uses.length?String(_uses.length):tx('няма');
+  document.getElementById('drec-pieces-val').innerHTML=_uses.length?_glzListHtml(_uses,_gset,_verOf)+(_uses.some(function(x){return x.planned;})?tx('<div class="glz-pl-h">Сиво: планирана, още не е нанесена.</div>'):''):tx('<div class="rd-empty">Още не е използвана в изделие.</div>');
   var _se=document.getElementById('drec-src');if(_se)_se.innerHTML=_recSrcHtml(r); // v1.52.0
   _renderRecBatches(r); // v1.55.0
   _renderRecVersions(r);
@@ -8737,11 +8842,14 @@ function openMatDet(id){
   // изделия: като глина и като готова глазура
   var _mref='mat:'+id; // v1.56.0: и от стъпките „Декорация“
   var all=DB.pieces.concat(DB.series||[]),pcs=all.filter(function(p){return p&&(p.clay===id||p.material===id||!!_decoUse(p,_mref));});
-  _mdShow('dmat-pieces-row',pcs.length>0);
-  document.getElementById('dmat-pieces-n').textContent=pcs.length?String(pcs.length):'';
+  // v1.59.0: готовата глазура — същият списък като при рецептата (по глини, с тестовете)
+  var _gm=_glzIsGlazeMat(m)&&!all.some(function(p){return p&&p.clay===id;}),_gu=_gm?_glzUses(_glzSet([_mref])):null;
+  _mdShow('dmat-pieces-row',_gm?_gu.length>0:pcs.length>0);
+  document.getElementById('dmat-pieces-n').textContent=_gm?(_gu.length?String(_gu.length):''):(pcs.length?String(pcs.length):'');
+  if(_gm)document.getElementById('dmat-pieces-val').innerHTML=_glzListHtml(_gu,_glzSet([_mref]),function(){return '';});else
   document.getElementById('dmat-pieces-val').innerHTML=pcs.map(function(p){var ser=!!findSeries(p.id)&&!p.seriesId,ph=getLatestPhoto(p);return '<div class="li rd-li" onclick="'+(ser?'openSeriesDet':'openPieceDet')+'(\''+p.id+'\')"><div class="li-ic">'+(ph?'<img src="'+ph+'" style="width:100%;height:100%;object-fit:cover">':K(20))+'</div><div class="li-body"><div class="li-t" style="font-size:14px">'+_pdE(p.name||'—')+'</div><div class="li-s">'+_pdE([p.clay===id?tx('глина'):(function(){var u=_decoUse(p,_mref);return u?eventLabel(u)+(u.date?' '+u.date:''):tx('планирана глазура');})(),stageLabel(p.stage||'wet')].join(' · '))+'</div></div><div class="li-r">›</div></div>';}).join('');
   // тестове: готова глазура или маса
-  var ts=DB.tests.filter(function(t){return t&&(t.materialId===id||t.bodyRef==='mat:'+id);});
+  var ts=DB.tests.filter(function(t){return t&&((!_gm&&t.materialId===id)||t.bodyRef==='mat:'+id);});
   _mdShow('dmat-tests-row',ts.length>0);
   document.getElementById('dmat-tests-n').textContent=ts.length?String(ts.length):'';
   document.getElementById('dmat-tests-val').innerHTML=ts.map(function(t){return '<div class="li rd-li" onclick="openTestDet(\''+t.id+'\')"><div class="li-ic">'+(t.photos&&t.photos[0]?'<img src="'+t.photos[0]+'" style="width:100%;height:100%;object-fit:cover">':K(20))+'</div><div class="li-body"><div class="li-t" style="font-size:14px">'+(t.bodyRef?tx('Тест на маса'):tx('Тест'))+'</div><div class="li-s">'+_pdE([t.date,t.temp?t.temp+'°C':'',t.rat].filter(Boolean).join(' · '))+'</div></div><div class="li-r">›</div></div>';}).join('');
