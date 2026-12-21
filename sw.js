@@ -9,7 +9,7 @@
 // Bump CACHE_NAME on every deploy to trigger cache refresh.
 // ─────────────────────────────────────────────────────────────
 
-const CACHE_NAME = 'atelie-v135';
+const CACHE_NAME = 'atelie-v136';
 
 const PRECACHE_URLS = [
   './',
@@ -32,6 +32,7 @@ const PRECACHE_URLS = [
   './domain/stock.js',
   './domain/sync.js',
   './domain/batch.js',
+  './domain/cost.js',
   './core/gdrive.js',
   './app.webmanifest',
   './icons/icon-192.png',
