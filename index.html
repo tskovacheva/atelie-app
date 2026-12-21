@@ -580,6 +580,13 @@ h1,h2,h3,.serif{font-family:'Tenor Sans',sans-serif;}
 .rd-stock .no{color:var(--err);}
 .rd-stock-max{margin-top:6px;}
 .rd-stock-n{margin-top:6px;font-size:12px;color:var(--tx3);}
+.rd-cost{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--bdr);border-radius:10px;}
+.rd-cost-h{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px;}
+.rd-cost-v{font-size:14.5px;}
+.rd-cost-miss{font-size:12.5px;color:var(--tx2);margin-top:6px;}
+.rd-cost-miss.no{color:var(--warn,#b06a3b);}
+.rd-cost-miss button{background:none;border:none;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;}
+.rd-cost-n{font-size:11.5px;color:var(--tx3);margin-top:6px;}
 .rd-tot.rd-sub{font-size:14px;color:var(--tx2);border-top:none;padding-top:2px;}
 .ri-row.bad select,.ri-row.bad input{border-color:var(--err);}
 .ri-rowerr{grid-column:1/-1;color:var(--err);font-size:13px;}
@@ -1739,6 +1746,7 @@ body.pc-selecting #sc-pieces .pcg,body.pc-selecting #sc-pieces .pcls{padding-bot
       </div>
       <div id="drec-ings"></div>
       <div id="drec-grams"></div>
+      <div id="drec-cost"></div>
       <div class="rd-note" data-tx>Грамовете са процентът от партидата. ✓ — материалът е в „Материали“; натисни името, за да го отвориш.</div>
     </div>
     <div class="rd-secs" id="drec-secs">
@@ -3225,7 +3233,7 @@ body.pc-selecting #sc-pieces .pcg,body.pc-selecting #sc-pieces .pcls{padding-bot
 <script type="module" src="./app.js"></script>
 <script>
 // ══ DATA ══
-const APP_VERSION = 'v1.59.0';
+const APP_VERSION = 'v1.60.0';
 
 // ── Stage constants ──────────────────────────────────────────
 // ══ РЕЧНИК (v1.26.0, Е6) ═══════════════════════════════════════════════════
@@ -3799,6 +3807,7 @@ Object.assign(EN_TX,{"Избери": "Select", "Стъпка за избрани
 Object.assign(EN_TX,{"Стъпката стига до неотделените {n} бр. Отделените парчета ({m}) не я получават — за тях я добави в самите тях или ги избери с „Избери“.": "The step reaches the {n} unsplit pieces. Split pieces ({m}) do not get it — add it to them directly or select them with “Select”.", "Всички бройки са отделени — тази стъпка няма да стигне до никое парче. Добави я в самите парчета или ги избери с „Избери“ в „Изделия“.": "All pieces are split — this step will not reach any of them. Add it to the pieces themselves or select them with “Select” in “Pieces”."}); // v1.58.1
 Object.assign(EN_TX,{'Потенциален конфликт: ':'Potential conflict: ',' и още ':' +'}); // v1.58.2
 Object.assign(EN_TX,{"Изделия и тестове с тази глазура": "Pieces and tests with this glaze", "Без глина": "No clay", "серия · {n} бр.": "series · {n} pcs", "отделено · от серията": "split · from the series", "отделено": "split", "тест": "test", "с {n}": "with {n}", "Цялата линия ({n} версии)": "Whole line ({n} versions)", "Само {v}": "Only {v}", "{n} версии": "{n} versions", "<div class=\"glz-pl-h\">Сиво: планирана, още не е нанесена.</div>": "<div class=\"glz-pl-h\">Grey: planned, not applied yet.</div>", "<h3>Глазура</h3><div class=\"fchips\">": "<h3>Glaze</h3><div class=\"fchips\">", "изтрит материал": "deleted material", "нанесена {d}": "applied {d}"}); // v1.59.0
+Object.assign(EN_TX,{"Себестойност": "Cost", "за 100 г суха смес": "per 100 g dry mix", "партида {g} г → {e}": "batch {g} g → {e}", "Без цена ({p}% от сместа — не са включени): ": "No price ({p}% of the mix — not included): ", "Никоя съставка няма цена. Цената се въвежда в материала („Цена“ за кг или г).": "No ingredient has a price. Enter it on the material (\"Price\" per kg or g).", "По последната въведена цена на материалите, без водата и доставката.": "From the latest prices entered on the materials, without water and shipping.", "Себестойност: {e}": "Cost: {e}", "(без цена: {n})": "(no price: {n})", "поне ": "at least ", " · по сегашните цени": " · at current prices"}); // v1.60.0
 function tx(s){if(LANG==='bg'||s==null)return s;var v=EN_TX[s];return v!=null?v:s;}
 // Вградени стойности, пазени в записа като български текст (техника от списъка,
 // стандартните категории). Записът не се пипа — превежда се само показаното.
@@ -8399,6 +8408,26 @@ function _recStockHtml(r,b){
     :'<div class="rd-stock-max sk-unk">'+tx('Най-голямата партида не се смята, докато има съставка без материал или без въведено количество.')+'</div>';
   return '<div class="rd-stock"><div class="rd-stock-h">'+tx('Наличност за тази партида')+'</div><div class="rd-stock-c">'+parts.join('')+'</div>'+mx+'<div class="rd-stock-n">'+tx('Само проверка — наличностите се променят едва при „Запиши партидата“ в „Приготви“.')+'</div></div>';
 }
+// ── v1.60.0: себестойност от „Цена“ на материалите (domain/cost.js) ──
+// Изчислява се при всяко отваряне — следва последната цена; нищо не се записва.
+function _eur(v){return (v<0.1&&v>0?v.toFixed(3):v.toFixed(2)).replace('.',',')+' €';}
+function _costMissHtml(miss){
+  if(!miss.length)return '';
+  var sh=miss.reduce(function(a,x){return a+(x.share||0);},0);
+  return '<div class="rd-cost-miss">'+txf(tx('Без цена ({p}% от сместа — не са включени): '),{p:_recF(Math.round(sh*1000)/10)})
+    +miss.map(function(x){return x.matId?'<button type="button" onclick="openMatDet(\''+x.matId+'\')">'+_pdE(x.name)+'</button>':_pdE(x.name||'—');}).join(', ')+'</div>';
+}
+function _recCostHtml(r,b){
+  var c=recCost(r.ingredients||[],DB.materials,b);
+  if(c.per100==null)return '';
+  if(c.pricedShare===0)return '<div class="rd-cost"><div class="rd-cost-h">'+tx('Себестойност')+'</div><div class="rd-cost-miss">'+tx('Никоя съставка няма цена. Цената се въвежда в материала („Цена“ за кг или г).')+'</div></div>';
+  var pre=c.full?'':tx('поне ');
+  return '<div class="rd-cost"><div class="rd-cost-h">'+tx('Себестойност')+'</div>'
+    +'<div class="rd-cost-v"><b>'+pre+_eur(c.per100)+'</b> '+tx('за 100 г суха смес')
+    +(c.batch!=null?' · '+txf(tx('партида {g} г → {e}'),{g:_recF(b),e:'<b>'+pre+_eur(c.batch)+'</b>'}):'')+'</div>'
+    +(c.full?'':_costMissHtml(c.missing).replace('rd-cost-miss','rd-cost-miss no'))
+    +'<div class="rd-cost-n">'+tx('По последната въведена цена на материалите, без водата и доставката.')+'</div></div>';
+}
 function _recWarn(r,b){
   var s=_recSum(r);if(_recSumOk(s))return '';
   return tx('<div class="rd-warn">⚠ Сборът е ')+_recF(s)+tx('%, не 100%. Грамовете се смятат от процента, без изравняване')+(b?tx(' — основата е ')+_recF(b*s/100)+tx(' г вместо ')+_recF(b)+tx(' г'):'')+'.</div>';
@@ -8408,6 +8437,7 @@ function calcG(){
   var b=parseFloat(String(document.getElementById('drec-batch').value).replace(',','.'));if(!(b>0))b=0;
   document.getElementById('drec-ings').innerHTML=_recCompHtml(r,b);
   document.getElementById('drec-grams').innerHTML=b?_recStockHtml(r,b):''; // v1.53.0
+  document.getElementById('drec-cost').innerHTML=_recCostHtml(r,b); // v1.60.0
   document.getElementById('drec-warn').innerHTML=_recWarn(r,b);
   var qk=document.getElementById('drec-quick');if(qk)qk.innerHTML=[100,500,1000,2000].map(function(n){return '<button type="button" class="'+(b===n?'on':'')+'" onclick="document.getElementById(\'drec-batch\').value=\''+n+'\';calcG()">'+n+'</button>';}).join('');
 }
@@ -8532,6 +8562,7 @@ function _btSumDraw(r){
   var t=batchTotals(BT.items),dv=BT.items.filter(function(x){return x.dev;});
   document.getElementById('bt-sum').innerHTML='<b>'+_pdE(_recDisplayName(r))+'</b><br>'
     +txf(tx('Сухо: {d} г (основа {b} г + добавки {a} г)'),{d:_recF(t.dry),b:_recF(t.base),a:_recF(t.add)})
+    +(function(){var c=costOfGrams(BT.items,DB.materials);if(!(c.pricedG>0))return '';return '<br>'+txf(tx('Себестойност: {e}'),{e:(c.full?'':tx('поне '))+_eur(c.cost)})+(c.full?'':' <span class="dv">'+txf(tx('(без цена: {n})'),{n:_pdE(c.missing.map(function(x){return x.name;}).join(', '))})+'</span>')+tx(' · по сегашните цени');})() // v1.60.0
     +(dv.length?'<br><span class="dv">'+tx('Различно от плана: ')+dv.map(function(x){return _pdE(x.name)+' '+_recF(x.g)+txf(tx(' г (план {g})'),{g:_recF(x.plan)});}).join(', ')+'</span>':'');
 }
 function _btDedDraw(){
